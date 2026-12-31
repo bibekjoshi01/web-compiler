@@ -1,37 +1,55 @@
 # Tabflux Compiler
 
-A browser-based place to learn Python, with scripts and Jupyter notebooks.
+Learn Python in the browser, with scripts and Jupyter notebooks. Nothing to install, and programs behave as they would on a PC.
 
-    npm install
-    npm run dev
+- **Python:** editor, file tabs, output, `input()`, a shell and project files.
+- **Notebook:** code and text cells, tables, charts and `%pip install`. Opens and saves `.ipynb`.
+- **No server:** Python runs in a Web Worker ([Pyodide](https://pyodide.org)), and work is saved in the browser.
 
-Python runs inside the browser (Pyodide, in a Web Worker). There is no server.
+Built with React, TypeScript, Vite and CodeMirror.
 
-## Tests
+## Run it
 
-    npm test
+Needs a current Node.js LTS.
 
-Needs `python3` and Google Chrome. The suites in `tests/`:
+```bash
+npm install
+npm run dev
+```
 
-- `programs`: runs each program with desktop Python and in the browser, and compares output and files.
-- `limits`: endless loops, runaway memory, crashes, and things browsers cannot do.
-- `notebook`: cells, tables, charts, `await`, `%pip install` and recovery. Needs internet.
-- `ui`: uses the app as a learner would.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run typecheck` | Check types |
+| `npm run build` | Build into `dist/` |
+| `npm run preview` | Serve the build locally |
+| `npm test` | Run all tests (needs `python3`, Google Chrome and internet) |
 
-## Deploying
+## Project structure
 
-`npm run build`, then host `dist/` over https. The host must send these headers, or Python cannot start:
+```
+src/
+  app/        Startup, layout and the list of workspaces
+  features/   Screens: python, notebook, and parts they share
+  engine/     Runs code. types.ts is the interface the UI uses
+  storage/    Saves work. backend.ts is the interface to implement for a server
+  ui/         Reusable components
+  lib/        Small helpers
+  styles/     CSS, one file per area
+tests/        Browser tests and sample programs
+```
 
-    Cross-Origin-Opener-Policy: same-origin
-    Cross-Origin-Embedder-Policy: require-corp
+## Deploy
 
-`public/_headers` does this on Netlify and Cloudflare Pages. Packages such as numpy are downloaded from the jsDelivr CDN when a program imports them.
+Host `dist/` over HTTPS with these headers, or Python cannot start:
 
-## Where things are
+```
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
 
-- `src/workspaces.tsx`: the left rail. Add a language by adding one entry.
-- `src/engine/runner.ts`: the interface between the UI and an engine.
-- `src/engine/session.ts`, `worker.ts`: one Python interpreter, seen from the page and from the worker.
-- `src/engine/tabflux.py`: makes Python in the worker behave as it does on a PC.
-- `src/lib/projectFiles.ts`: the learner's files, shared by scripts and notebooks.
-- `src/notebook/ipynb.ts`: reading and writing `.ipynb` files.
+`public/_headers` sets them on Netlify and Cloudflare Pages.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
