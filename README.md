@@ -23,7 +23,12 @@ npm run dev
 | `npm run typecheck` | Check types |
 | `npm run build` | Build into `dist/` |
 | `npm run preview` | Serve the build locally |
+| `npm run share` | Share the build with other computers on your network |
 | `npm test` | Run all tests (needs `python3`, Google Chrome and internet) |
+
+### Share on your network
+
+Browsers only run Python on `https://` pages or on `localhost`, so `http://192.168…` does not work. Run `npm run share` and open the `https://` Network address it prints, on port 4443. The certificate is made on your computer, so each browser warns once: choose Advanced, then continue.
 
 ## Project structure
 

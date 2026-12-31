@@ -4,8 +4,8 @@ import { Session } from './session'
 const unsupported: RunResult = {
   status: 'error',
   hint: window.isSecureContext
-    ? 'This page is missing the security headers Python needs. See "Deploying" in the README.'
-    : "This browser can't run Python here. Use an up-to-date Chrome, Edge, Firefox or Safari over https.",
+    ? 'This page is missing the security headers Python needs. See "Deploy" in the README.'
+    : 'Python needs a secure page, and this address starts with http://. Ask the person who shared it for an https:// address.',
 }
 
 abstract class BaseRunner implements Runner {

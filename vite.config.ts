@@ -1,6 +1,7 @@
 import { createReadStream, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
 
 const runtime = {
@@ -43,10 +44,11 @@ const headers = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 }
 
-export default defineConfig({
-  plugins: [react(), pyodide()],
+export default defineConfig(({ mode }) => ({
+  // Browsers only run Python on https pages, or on localhost. `npm run share` makes its own certificate.
+  plugins: [react(), pyodide(), mode === 'share' && basicSsl()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es' },
   server: { headers },
   preview: { headers },
-})
+}))

@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "share": "npm run build && vite preview --mode share --host --port 4443 --strictPort",
     "test": "node tests/programs.test.mjs && node tests/limits.test.mjs && node tests/notebook.test.mjs && node tests/ui.test.mjs"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
