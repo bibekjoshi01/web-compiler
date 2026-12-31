@@ -5,7 +5,7 @@ import { append, type Line } from '@/lib/transcript'
 
 type Answer = (text: string | null) => void
 
-/** Runs code and keeps what it printed. Used by both the Output and Shell tabs. */
+/** Runs code and keeps what it printed. Used by both the Output and Python Shell tabs. */
 export function useProgram() {
   const [lines, setLines] = useState<Line[]>([])
   const [running, setRunning] = useState(false)

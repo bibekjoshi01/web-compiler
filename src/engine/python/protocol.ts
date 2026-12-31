@@ -18,7 +18,7 @@ export const INPUT_BYTES = 256 * 1024
 export type ToWorker =
   | { type: 'start'; base: string; shared: SharedArrayBuffer; packages: string[] }
   | { type: 'prepare'; code: string }
-  | { type: 'exec'; mode: 'script' | 'shell' | 'cell'; code: string; name: string; count: number; files: FileChange[] }
+  | { type: 'exec'; mode: 'script' | 'shell' | 'cell'; code: string; name: string; count: number; files: FileChange[]; packages: string[] }
 
 export type FromWorker =
   | { type: 'ready' }

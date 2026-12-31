@@ -29,9 +29,12 @@ def _hint(error):
         if name in NOT_HERE:
             return NOT_HERE[name]
         if name not in sys.stdlib_module_names:
-            where = "in a cell" if config.in_notebook else "in the Shell tab"
-            command = "%pip install" if config.in_notebook else "pip install"
-            return f"If {name} is a package, run {command} {name} {where}. If it's your own file, check that {name}.py is in Files."
+            how = (
+                f"run %pip install {name} in a cell, then run this cell again"
+                if config.in_notebook
+                else f"run pip install {name} in the Python Shell tab, then run your program again"
+            )
+            return f"{name} isn't installed. If it's a library, {how}. If it's your own file, check that {name}.py is in Files."
         return f"The {name} module can't run in a browser."
     if isinstance(error, RuntimeError) and "start new thread" in text:
         return "Browsers can't start Python threads. asyncio works here and can do several waiting tasks at once."

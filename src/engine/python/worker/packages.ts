@@ -21,11 +21,22 @@ export async function loadImports(code: string) {
   }
 }
 
+const tried = new Set<string>()
+
+/** Installs what the learner added with pip in another Python. Each is tried once, so being offline does not slow every run. */
+export async function restorePackages(names: string[]) {
+  const missing = names.filter((name) => !tried.has(name))
+  if (!missing.length) return
+  missing.forEach((name) => tried.add(name))
+  await install(missing).catch((error) => console.warn('Could not reinstall packages', error))
+}
+
 export async function install(names: string[]) {
   post({ type: 'progress', text: `Installing ${names.join(', ')}…` })
   try {
     await runtime.py.loadPackage('micropip', { messageCallback: () => {} })
     await runtime.py.pyimport('micropip').install(names)
+    names.forEach((name) => tried.add(name))
   } finally {
     post({ type: 'progress', text: '' })
   }

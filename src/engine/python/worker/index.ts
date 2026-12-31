@@ -6,7 +6,7 @@ import { clearInterrupt, interrupted, openChannel, post, print } from './channel
 import { applyFiles, syncFiles } from './files'
 import { host } from './host'
 import { limitDisk, limitMemory } from './limits'
-import { indexPackages, install, loadImports } from './packages'
+import { indexPackages, install, loadImports, restorePackages } from './packages'
 import { parseResult, runtime } from './runtime'
 
 declare const __PYODIDE_PATH__: string
@@ -32,11 +32,11 @@ async function start(message: Extract<ToWorker, { type: 'start' }>) {
   runtime.harness.setup()
   limitDisk()
   py.setInterruptBuffer(control)
-  if (message.packages.length) await install(message.packages).catch((e) => console.warn('Could not reinstall packages', e))
+  await restorePackages(message.packages)
   post({ type: 'ready' })
 }
 
-async function execute({ mode, code, name, count, files }: Extract<ToWorker, { type: 'exec' }>): Promise<RunResult> {
+async function execute({ mode, code, name, count, files, packages: saved }: Extract<ToWorker, { type: 'exec' }>): Promise<RunResult> {
   const { harness } = runtime
   applyFiles(files)
   const packages = mode === 'script' ? [] : (JSON.parse(harness.pip_requests(code)) as string[])
@@ -54,6 +54,7 @@ async function execute({ mode, code, name, count, files }: Extract<ToWorker, { t
     }
     if (mode === 'shell') return { status: 'ok' }
   }
+  await restorePackages(saved)
   try {
     await loadImports(code)
   } catch {

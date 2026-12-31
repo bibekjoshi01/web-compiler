@@ -67,6 +67,7 @@ export class Session {
       this.post({
         type: 'exec', mode: request.mode, code: request.code, name: request.name ?? 'main.py', count: request.count ?? 0,
         files: projectFiles.changesSince(this.seen),
+        packages: savedPackages(), // Some may have been installed since this Python started.
       })
     })
   }
