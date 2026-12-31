@@ -62,3 +62,9 @@ Cross-Origin-Embedder-Policy: require-corp
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+The source is public so that you can learn from it, contribute, and check how it
+handles your data. You may use it for learning and personal use. Selling it, or any
+commercial use, needs written permission from the owner. See [LICENSE](LICENSE).

@@ -29,3 +29,9 @@ Small, focused changes are the easiest to review.
 | A language | Implement `Runner` from `src/engine/types.ts`, then add an entry to `src/app/workspaces.tsx` |
 | A server to save work | Implement `StorageBackend` from `src/storage/backend.ts`, then pass it to `openStorage()` in `src/app/main.tsx` |
 | A Python test program | Add it to `tests/programs/`. Its output is compared with desktop Python |
+
+## Licence
+
+By contributing, you agree to section 4 of the [LICENSE](LICENSE): you keep the
+copyright of your work, and the owner may use it in the project under any terms,
+including commercially.

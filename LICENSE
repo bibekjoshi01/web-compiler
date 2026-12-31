@@ -1,0 +1,67 @@
+Tabflux Compiler Licence
+Version 1.0, 31 December 2026
+
+Copyright (c) 2026 Bibek Joshi. All rights reserved except as granted below.
+
+The source code of Tabflux Compiler is public so that anyone can learn from it, contribute
+to it, and check how it handles their data and privacy. It is not free for
+commercial use. "The owner" means Bibek Joshi. "The software" means the source
+code, documentation and other files of Tabflux Compiler, and anything built from them.
+
+1. What you may do
+
+   Free of charge, and for non-commercial purposes only, you may:
+
+   a. read and study the software, and check how it treats data and privacy;
+   b. download, run and change it for your own learning and personal use;
+   c. copy it publicly, for example as a fork, in order to contribute to it.
+
+2. What needs written permission
+
+   Without written permission from the owner, you may not:
+
+   a. sell, rent or sublicense the software or a changed version of it;
+   b. use it in or for a business, a paid product, a paid service or a paid
+      course, or in any other way meant to earn money, including through
+      advertising;
+   c. offer the software or a changed version of it to others as your own
+      product, website or hosted service, paid or free;
+   d. use the Tabflux Compiler name or logo in a way that suggests that your work comes
+      from the owner or is approved by the owner.
+
+   To ask for permission, contact the owner at https://github.com/bibekjoshi01.
+
+3. Ownership
+
+   The software is licensed, not sold. The owner keeps all rights that this
+   licence does not grant. Every copy, changed or not, must include this licence
+   and its copyright notice.
+
+4. Contributions
+
+   You keep the copyright of what you contribute. By submitting a contribution
+   for inclusion in the software, you confirm that you have the right to do so,
+   and you give the owner a permanent, worldwide, free and irrevocable right to
+   use, change, publish, sublicense and sell it as part of the software, under
+   this licence or any other terms.
+
+5. Other people's software
+
+   Libraries and other parts made by other people keep their own licences, and
+   nothing here limits the rights those licences give you.
+
+   Programs, notebooks and files that you make with the software are yours. This
+   licence does not cover them.
+
+6. Ending
+
+   If you break this licence, your rights under it end. They return if you stop
+   and put it right within 30 days of first being told about it.
+
+7. No warranty
+
+   The software is provided "as is", without warranty of any kind, express or
+   implied, including the warranties of merchantability, fitness for a
+   particular purpose and non-infringement. As far as the law allows, the owner
+   and the contributors are not liable for any claim, damages or other liability
+   arising from the software or its use.
