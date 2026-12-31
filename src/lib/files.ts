@@ -1,5 +1,5 @@
-export function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }))
+export function download(name: string, content: string | Uint8Array, type: string) {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type }))
   const link = document.createElement('a')
   link.href = url
   link.download = name
@@ -7,13 +7,14 @@ export function download(name: string, content: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export function pickFile(accept: string, onFile: (name: string, text: string) => void) {
+export function pickFiles(accept: string, onFiles: (files: File[]) => void) {
   const input = document.createElement('input')
   input.type = 'file'
   input.accept = accept
-  input.onchange = async () => {
-    const file = input.files?.[0]
-    if (file) onFile(file.name, await file.text())
-  }
+  input.multiple = !accept
+  input.onchange = () => onFiles([...(input.files ?? [])])
   input.click()
 }
+
+export const pickFile = (accept: string, onFile: (name: string, text: string) => void) =>
+  pickFiles(accept, async ([file]) => { if (file) onFile(file.name, await file.text()) })

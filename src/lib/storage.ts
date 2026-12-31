@@ -1,37 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { isDemo } from '../engine'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { getSaveState, loaded, save, subscribeSaveState } from './db'
 
-const PREFIX = isDemo ? 'tabflux:demo:' : 'tabflux:'
-export type SaveState = 'saved' | 'saving' | 'failed'
+export type { SaveState } from './db'
 
-/** State that survives a reload. Falls back to memory if storage is full or blocked. */
+/** State that survives a reload. */
 export function useStored<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
-    try {
-      const saved = localStorage.getItem(PREFIX + key)
-      return saved === null ? initial : (JSON.parse(saved) as T)
-    } catch {
-      return initial
-    }
-  })
-  const [state, setState] = useState<SaveState>('saved')
-  const first = useRef(value)
+  const [value, setValue] = useState<T>(() => (loaded.state.has(key) ? (loaded.state.get(key) as T) : initial))
+  const last = useRef(value)
   useEffect(() => {
-    if (value !== first.current) setState('saving')
-    const save = () => {
-      try {
-        localStorage.setItem(PREFIX + key, JSON.stringify(value))
-        setState('saved')
-      } catch {
-        setState('failed')
-      }
-    }
-    const id = setTimeout(save, 400)
-    window.addEventListener('pagehide', save)
-    return () => {
-      clearTimeout(id)
-      window.removeEventListener('pagehide', save)
-    }
+    if (value === last.current) return
+    last.current = value
+    save('state', key, value)
   }, [key, value])
-  return [value, setValue, state] as const
+  return [value, setValue] as const
 }
+
+export const useSaveState = () => useSyncExternalStore(subscribeSaveState, getSaveState)

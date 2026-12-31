@@ -1,7 +1,6 @@
 /**
  * The boundary between the UI and whatever executes code.
- * The UI only knows this interface, so the engine can be Pyodide in a worker,
- * a remote server, or both, without touching any component.
+ * The UI only knows this interface, so the engine can change without touching any component.
  */
 
 /** Output uses the Jupyter (nbformat 4) shape, shared by scripts and notebooks. */
@@ -14,23 +13,45 @@ export type Output =
 
 export interface RunRequest {
   code: string
-  /** `script` starts fresh each time; `cell` shares state with earlier cells. */
-  mode: 'script' | 'cell'
+  /**
+   * `script`: a fresh Python, like `python main.py`.
+   * `shell`: one line, sharing variables with the last script.
+   * `cell`: a notebook cell, sharing variables with earlier cells.
+   */
+  mode: 'script' | 'shell' | 'cell'
+  /** Script file name, shown in tracebacks. */
+  name?: string
+  /** Notebook execution number, shown in tracebacks. */
+  count?: number
   onOutput: (output: Output) => void
-  /** Called when the program reaches input(). Resolves with the typed line. */
-  requestInput: (prompt: string) => Promise<string>
+  onClear: () => void
+  /** Short progress text such as "Loading pandas…". Empty when done. */
+  onProgress: (text: string) => void
+  /** Called when the program reads input. Resolves with the line, or null for end of input. */
+  requestInput: () => Promise<string | null>
   /** Aborted when the user presses Stop. */
   signal: AbortSignal
 }
 
-export type RunResult =
-  | { status: 'ok' | 'error' | 'stopped' }
-  | { status: 'unavailable'; message: string }
+export interface RunResult {
+  /** `more`: the shell needs further lines to complete a block. */
+  status: 'ok' | 'error' | 'stopped' | 'more'
+  /** Plain-language help for problems specific to running in a browser. */
+  hint?: string
+  /** Python had to be shut down, so variables are gone. */
+  lost?: boolean
+  /** Time spent running the code, without loading Python or packages. */
+  ms?: number
+}
+
+export type EngineState = 'idle' | 'loading' | 'ready' | 'failed'
 
 export interface Runner {
-  /** False while no engine is connected. */
-  readonly available: boolean
-  /** Forget all variables from earlier cells. */
-  restart(): Promise<void>
   run(request: RunRequest): Promise<RunResult>
+  /** Forget all variables. */
+  restart(): void
+  /** Start loading in the background. */
+  warm(code?: string): void
+  getState(): EngineState
+  subscribe(listener: () => void): () => void
 }
