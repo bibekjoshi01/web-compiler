@@ -1,7 +1,7 @@
 /* Bars, tabs, buttons */
 .bar { flex: none; height: var(--bar); display: flex; align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tabs { display: flex; align-self: stretch; padding-left: 4px; }
-.tab { position: relative; align-self: stretch; padding: 0 14px; font-weight: 500; color: var(--muted); }
+.tab { position: relative; white-space: nowrap; align-self: stretch; padding: 0 14px; font-weight: 500; color: var(--muted); }
 .tab:hover { color: var(--ink); }
 .tab:focus-visible { outline-offset: -4px; }
 .tab[data-active] { color: var(--ink); font-weight: 600; }

@@ -44,6 +44,11 @@
 .mobile-switch { display: none; }
 
 @media (max-width: 760px) {
+  .pane-output .tab { padding: 0 9px; }
+  .pane-output .tab::after { left: 9px; right: 9px; }
+  .ending { margin-right: 0; }
+  /* Read aloud, but there is only room for the icon and time. */
+  .ending span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .mobile-switch { display: flex; align-items: center; gap: 4px; padding: 8px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
   .mobile-switch > button:not(.btn) { height: 34px; padding: 0 14px; border-radius: 6px; font-weight: 600; color: var(--muted); }
   .mobile-switch > button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); }

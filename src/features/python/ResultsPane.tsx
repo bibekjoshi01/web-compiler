@@ -8,7 +8,7 @@ import { useToast } from '@/ui/Toast'
 import { Shell } from './Shell'
 import type { Program } from './useProgram'
 
-const tabNames = { output: 'Output', shell: 'Shell', files: 'Files' }
+const tabNames = { output: 'Output', shell: 'Python Shell', files: 'Files' }
 export type ResultsTab = keyof typeof tabNames
 
 const endings = {
@@ -21,7 +21,7 @@ export interface Ending { status: RunResult['status']; ms: number }
 
 function EndingLabel({ status, ms }: Ending) {
   const { Icon, text } = endings[status]
-  return <span className="ending" data-status={status} role="status"><Icon size={15} />{text}<small>{formatTime(ms)}</small></span>
+  return <span className="ending" data-status={status} role="status"><Icon size={15} /><span>{text}</span><small>{formatTime(ms)}</small></span>
 }
 
 interface Props {
