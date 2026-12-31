@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Moon, Sun } from 'lucide-react'
 import { openShortcuts, Shortcuts } from './components/Shortcuts'
-import { isDemo } from './engine'
 import { workspaces } from './workspaces'
 
 const fromHash = () => workspaces.find((w) => `#${w.id}` === location.hash)?.id ?? workspaces[0].id
@@ -12,6 +11,7 @@ export function App() {
 
   const [help, setHelp] = useState(false)
 
+  useEffect(() => workspaces.find((w) => w.id === active)?.warm(), [active])
   useEffect(() => {
     const show = () => setHelp(true)
     window.addEventListener('tabflux:shortcuts', show)
@@ -47,7 +47,6 @@ export function App() {
         </span>
       </nav>
       <main>
-        {isDemo && <p className="demo-note">Design preview: output is scripted, your code is not run.</p>}
         {/* All stay mounted so switching never loses output or a running program. */}
         {workspaces.map(({ id, View }) => <div key={id} className="view" hidden={id !== active}><View /></div>)}
       </main>

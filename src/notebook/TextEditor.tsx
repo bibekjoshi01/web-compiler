@@ -19,10 +19,11 @@ interface Props {
   html: string
   keys: Record<string, () => void>
   onChange: (value: string) => void
+  onUndoEmpty: () => void
 }
 
 /** Markdown on the left, live preview on the right, as in Colab. */
-export function TextEditor({ value, label, html, keys, onChange }: Props) {
+export function TextEditor({ value, label, html, keys, onChange, onUndoEmpty }: Props) {
   const editor = useRef<ReactCodeMirrorRef>(null)
 
   const apply = ({ line, wrap }: (typeof tools)[number]) => {
@@ -52,7 +53,7 @@ export function TextEditor({ value, label, html, keys, onChange }: Props) {
         ))}
       </div>
       <div className="text-panes">
-        <CodeEditor editorRef={editor} value={value} label={label} language="markdown" lineNumbers={false} autoFocus keys={keys} onChange={onChange} />
+        <CodeEditor editorRef={editor} value={value} label={label} language="markdown" lineNumbers={false} autoFocus keys={keys} onUndoEmpty={onUndoEmpty} onChange={onChange} />
         <div className="prose" aria-label="Preview">
           {value.trim() ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className="faint">Preview appears here</p>}
         </div>

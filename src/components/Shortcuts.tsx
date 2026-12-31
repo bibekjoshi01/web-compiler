@@ -17,6 +17,11 @@ const groups: [string, [string, string][]][] = [
     ['Y', 'Change to code'],
     ['D D', 'Delete the cell'],
     ['Z', 'Undo delete'],
+    [`${modKey} Z`, 'Undo delete, from anywhere'],
+  ]],
+  ['Python program or shell', [
+    ['Ctrl D', 'End the input'],
+    ['↑ ↓', 'Earlier commands, in the shell'],
   ]],
   ['While typing', [
     ['Esc', 'Stop typing, so the keys above work'],

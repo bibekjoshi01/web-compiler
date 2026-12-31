@@ -3,13 +3,14 @@ import { ArrowDown, ArrowUp, Check, Code, CopyPlus, Eraser, LoaderCircle, Pencil
 import { marked } from 'marked'
 import { CodeEditor } from '../components/CodeEditor'
 import { Menu } from '../components/Menu'
+import type { RunResult } from '../engine/runner'
 import { formatTime } from '../lib/time'
 import type { Cell } from './ipynb'
 import { OutputView, clean } from './OutputView'
 import { TextEditor } from './TextEditor'
 
 export type After = 'stay' | 'next' | 'insert'
-export interface CellResult { ok: boolean; ms: number }
+export interface CellResult { status: RunResult['status']; ms: number; hint?: string }
 
 export interface CellActions {
   edit: (id: string, source: string) => void
@@ -22,6 +23,7 @@ export interface CellActions {
   duplicate: (id: string) => void
   convert: (id: string, type: 'code' | 'markdown') => void
   clear: (id: string) => void
+  undoDelete: () => void
 }
 
 interface Props {
@@ -64,8 +66,8 @@ export const CellView = memo(function CellView({ cell, index, last, selected, ed
               </button>
             )}
             {result && state === 'idle' && (
-              <span className="cell-result" data-ok={result.ok} title={result.ok ? 'Finished' : 'Did not finish'}>
-                {result.ok ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}{formatTime(result.ms)}
+              <span className="cell-result" data-ok={result.status === 'ok'} title={result.status === 'ok' ? 'Finished' : result.status === 'stopped' ? 'Stopped' : 'Ended with an error'}>
+                {result.status === 'ok' ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}{formatTime(result.ms)}
               </span>
             )}
           </>
@@ -73,20 +75,21 @@ export const CellView = memo(function CellView({ cell, index, last, selected, ed
       </div>
       <div className="cell-body">
         {isText && editing ? (
-          <TextEditor value={cell.source} label={name} html={html} keys={keys} onChange={onChange} />
+          <TextEditor value={cell.source} label={name} html={html} keys={keys} onUndoEmpty={actions.undoDelete} onChange={onChange} />
         ) : isText ? (
           <div className="prose" onDoubleClick={() => actions.setEditing(id, true)}>
             {cell.source.trim() ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className="faint">Double-click to write text</p>}
           </div>
         ) : (
           <div className="cell-editor">
-            <CodeEditor value={cell.source} label={name} language={isCode ? 'python' : 'text'} lineNumbers={false} keys={keys} onChange={onChange}
+            <CodeEditor value={cell.source} label={name} language={isCode ? 'python' : 'text'} lineNumbers={false} keys={keys} onUndoEmpty={actions.undoDelete} onChange={onChange}
               placeholder={isCode ? 'Write Python code here' : undefined} />
           </div>
         )}
         {cell.outputs.length > 0 && (
           <div className="cell-output">{cell.outputs.map((o, i) => <OutputView key={i} output={o} />)}</div>
         )}
+        {result?.hint && state === 'idle' && <p className="cell-hint">{result.hint}</p>}
       </div>
       <div className="cell-tools">
         <button className="icon-btn" aria-label="Move cell up" title="Move up" disabled={index === 0} onClick={() => actions.move(id, -1)}><ArrowUp size={15} /></button>

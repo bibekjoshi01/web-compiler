@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
+import { undoDepth } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
 import { markdown } from '@codemirror/lang-markdown'
 import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/language'
@@ -51,16 +52,20 @@ interface Props {
   /** These keys always count as handled. */
   keys?: Record<string, () => void>
   placeholder?: string
+  /** Called for Ctrl/Cmd+Z when there is no typing left to undo. */
+  onUndoEmpty?: () => void
   onCursor?: (line: number, column: number) => void
   editorRef?: React.Ref<ReactCodeMirrorRef>
 }
 
-export function CodeEditor({ value, onChange, label, language = 'python', lineNumbers = true, autoFocus, fill, keys, placeholder, onCursor, editorRef }: Props) {
+export function CodeEditor({ value, onChange, label, language = 'python', lineNumbers = true, autoFocus, fill, keys, onUndoEmpty, placeholder, onCursor, editorRef }: Props) {
   // Key handlers read through a ref so they never act on stale state.
   const latest = useRef(keys)
   latest.current = keys
   const cursor = useRef(onCursor)
   cursor.current = onCursor
+  const undoEmpty = useRef(onUndoEmpty)
+  undoEmpty.current = onUndoEmpty
   const names = Object.keys(keys ?? {}).join(' ')
   const extensions = useMemo(
     () => [
@@ -73,6 +78,11 @@ export function CodeEditor({ value, onChange, label, language = 'python', lineNu
         cursor.current(line.number, head - line.from + 1)
       }),
       ...(language === 'python' ? [python()] : language === 'markdown' ? [markdown(), EditorView.lineWrapping] : []),
+      Prec.highest(keymap.of([{ key: 'Mod-z', run: (view) => {
+        if (!undoEmpty.current || undoDepth(view.state)) return false
+        undoEmpty.current()
+        return true
+      } }])),
       Prec.highest(
         keymap.of(names.split(' ').filter(Boolean).map((key) => ({
           key,

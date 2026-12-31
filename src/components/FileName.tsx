@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Check, CloudAlert } from 'lucide-react'
-import type { SaveState } from '../lib/storage'
+import { useSaveState } from '../lib/storage'
 
 interface Props {
   name: string
@@ -32,7 +32,8 @@ export function FileName({ name, extension, editing, onEditing, onRename }: Prop
   )
 }
 
-export function SaveStatus({ state }: { state: SaveState }) {
+export function SaveStatus() {
+  const state = useSaveState()
   if (state === 'failed')
     return <span className="save-state failed" title="Browser storage is full or blocked. Download the file to keep it."><CloudAlert size={14} />Not saved</span>
   return <span className="save-state" title="Saved in this browser only">{state === 'saving' ? 'Saving…' : <><Check size={14} />Saved</>}</span>

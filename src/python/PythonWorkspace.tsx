@@ -1,115 +1,119 @@
-import { useRef, useState } from 'react'
-import { CircleCheck, CircleX, CircleStop, Copy, Download, Eraser, FilePlus, FolderOpen, Keyboard, Lightbulb, PencilLine, Play, Square, SquareTerminal } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { CircleCheck, CircleX, CircleStop, Copy, Download, Eraser, FileCode, FileText, FolderOpen, Keyboard, PencilLine, Play, Plus, RotateCcw, Square, X } from 'lucide-react'
 import pythonIcon from '../assets/python.svg'
 import { CodeEditor } from '../components/CodeEditor'
 import { EngineStatus } from '../components/EngineStatus'
 import { FileName, SaveStatus } from '../components/FileName'
+import { FilesPanel } from '../components/FilesPanel'
 import { Menu } from '../components/Menu'
 import { openShortcuts } from '../components/Shortcuts'
 import { SplitPane } from '../components/SplitPane'
-import { Terminal, type Line } from '../components/Terminal'
+import { Terminal } from '../components/Terminal'
 import { useToast } from '../components/Toast'
-import { isDemo, runner } from '../engine'
+import { scriptRunner } from '../engine'
+import type { RunResult } from '../engine/runner'
 import { download, pickFile } from '../lib/files'
 import { modKey } from '../lib/platform'
+import { projectFiles, useFileList, useFileText } from '../lib/projectFiles'
 import { useStored } from '../lib/storage'
 import { formatTime } from '../lib/time'
+import { examples, STARTER } from './examples'
+import { Shell } from './Shell'
+import { useProgram } from './useProgram'
 
-const DEMO = `import time
-
-name = input("What is your name? ")
-print(f"Hello, {name}!")
-for i in range(3, 0, -1):
-    time.sleep(0.6)
-    print("Counting down:", i)
-print(10 / 0)
-`
-const EXAMPLE = isDemo ? DEMO : `# Write your Python code here, then press Run.
-
-name = input("What is your name? ")
-print(f"Hello, {name}!")
-`
 const endings = {
   ok: { icon: CircleCheck, text: 'Finished' },
   error: { icon: CircleX, text: 'Error' },
   stopped: { icon: CircleStop, text: 'Stopped' },
+  more: { icon: CircleCheck, text: '' },
+}
+const extensionOf = (path: string) => path.match(/\.[^./]+$/)?.[0] ?? ''
+const tabNames = { output: 'Output', shell: 'Shell', files: 'Files' }
+
+function ensureFirstFile() {
+  if (projectFiles.getList().some((f) => f.path.endsWith('.py'))) return
+  projectFiles.write('main.py', STARTER)
 }
 
 export function PythonWorkspace() {
-  const [file, setFile, saveState] = useStored('python', { name: 'main.py', code: EXAMPLE })
-  const [lines, setLines] = useState<Line[]>([])
-  const [running, setRunning] = useState(false)
-  const [ending, setEnding] = useState<{ status: keyof typeof endings; ms: number } | null>(null)
-  const [answer, setAnswer] = useState<((text: string) => void) | null>(null)
-  const [tab, setTab] = useState<'output' | 'shell'>('output')
+  useState(ensureFirstFile)
+  const files = useFileList()
+  const [tabs, setTabs] = useStored('tabs', { open: ['main.py'], active: 'main.py' })
+  const program = useProgram()
+  const shell = useProgram()
+  const [ending, setEnding] = useState<{ status: RunResult['status']; ms: number } | null>(null)
+  const [tab, setTab] = useState<keyof typeof tabNames>('output')
   const [mobileView, setMobileView] = useState<'code' | 'output'>('code')
   const [renaming, setRenaming] = useState(false)
   const [cursor, setCursor] = useState({ line: 1, column: 1 })
-  const abort = useRef<AbortController | null>(null)
+  const tabList = useRef<HTMLDivElement>(null)
   const toast = useToast()
 
-  const write = (kind: Line['kind'], text: string) => setLines((all) => [...all, { kind, text }])
+  // A program or another tab may have deleted an open file.
+  const exists = (path: string) => files.some((f) => f.path === path)
+  let open = tabs.open.filter(exists)
+  if (!open.length) open = files.filter((f) => f.path.endsWith('.py')).slice(0, 1).map((f) => f.path)
+  const active = open.includes(tabs.active) ? tabs.active : (open[0] ?? '')
+  const code = useFileText(active) ?? ''
+  const busy = program.running || shell.running
+
+  useEffect(() => { if (!files.some((f) => f.path.endsWith('.py'))) ensureFirstFile() }, [files])
+  useEffect(() => { tabList.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [active])
+
+  const openTab = (path: string) => {
+    setTabs({ open: open.includes(path) ? open : [...open, path], active: path })
+    setRenaming(false)
+    setMobileView('code')
+  }
+  const closeTab = (path: string) => {
+    const at = open.indexOf(path)
+    const rest = open.filter((p) => p !== path)
+    setTabs({ open: rest, active: path === active ? rest[Math.min(at, rest.length - 1)] : active })
+  }
+  const create = (name: string, text: string) => {
+    const path = projectFiles.freeName(name)
+    projectFiles.write(path, text)
+    openTab(path)
+    return path
+  }
+  const newFile = () => { create('untitled.py', ''); setRenaming(true) }
+  const rename = (to: string) => {
+    if (to === active) return
+    if (projectFiles.has(to)) return toast({ message: `There is already a file called ${to}.` })
+    projectFiles.rename(active, to)
+    setTabs({ open: open.map((p) => (p === active ? to : p)), active: to })
+  }
+
+  // With a data file open, Run still runs the program.
+  const script = active.endsWith('.py') ? active : open.find((p) => p.endsWith('.py')) ?? 'main.py'
 
   async function run() {
-    if (abort.current) return
-    const controller = (abort.current = new AbortController())
+    if (busy) return
     const began = performance.now()
-    setLines([])
+    program.clear()
+    shell.clear()
     setEnding(null)
     setTab('output')
     setMobileView('output')
-    setRunning(true)
-    try {
-      const result = await runner.run({
-        code: file.code,
-        mode: 'script',
-        signal: controller.signal,
-        onOutput: (out) => {
-          if (out.output_type === 'stream') write(out.name, out.text)
-          else if (out.output_type === 'error') write('stderr', out.traceback.join('\n') + '\n')
-          else write('stdout', String(out.data['text/plain'] ?? '') + '\n')
-        },
-        requestInput: (prompt) =>
-          new Promise((resolve, reject) => {
-            if (prompt) write('stdout', prompt)
-            controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
-            setAnswer(() => (text: string) => {
-              setAnswer(null)
-              write('stdin', text + '\n')
-              resolve(text)
-            })
-          }),
-      })
-      if (result.status === 'unavailable') write('note', result.message)
-      else setEnding({ status: result.status, ms: performance.now() - began })
-    } catch (error) {
-      write('stderr', `Could not run the program: ${error instanceof Error ? error.message : error}\n`)
-    } finally {
-      abort.current = null
-      setAnswer(null)
-      setRunning(false)
-    }
+    const result = await program.run({ code: projectFiles.text(script) ?? '', mode: 'script', name: script })
+    if (result) setEnding({ status: result.status, ms: result.ms ?? performance.now() - began })
   }
+  const stop = () => { program.stop(); shell.stop() }
 
-  const replaceFile = (next: typeof file, message: string) => {
-    const previous = file
-    setFile(next)
-    setMobileView('code')
-    toast({ message, undo: () => setFile(previous) })
-  }
+  const view = tab === 'shell' ? shell : program
   const copyOutput = async () => {
     try {
-      await navigator.clipboard.writeText(lines.map((l) => l.text).join(''))
+      await navigator.clipboard.writeText(view.lines.map((l) => (l.kind === 'image' ? '' : l.text)).join(''))
       toast({ message: 'Output copied' })
     } catch {
       toast({ message: 'The browser blocked copying. Select the text and copy it instead.' })
     }
   }
 
-  const runButton = running ? (
-    <button className="btn btn-stop" onClick={() => abort.current?.abort()}><Square size={13} fill="currentColor" />Stop</button>
+  const runButton = busy ? (
+    <button className="btn btn-stop" onClick={stop}><Square size={13} fill="currentColor" />Stop</button>
   ) : (
-    <button className="btn btn-primary" onClick={run} title={`Run (${modKey}+Enter)`}><Play size={13} fill="currentColor" />Run</button>
+    <button className="btn btn-primary" onClick={run} title={`Run ${script} (${modKey}+Enter)`}><Play size={13} fill="currentColor" />Run</button>
   )
   const End = ending && endings[ending.status]
 
@@ -117,70 +121,76 @@ export function PythonWorkspace() {
     <div className="workspace" data-view={mobileView}>
       <div className="mobile-switch">
         <button aria-pressed={mobileView === 'code'} onClick={() => setMobileView('code')}>Code</button>
-        <button aria-pressed={mobileView === 'output'} onClick={() => setMobileView('output')}>Output</button>
+        <button aria-pressed={mobileView === 'output'} onClick={() => setMobileView('output')}>Results</button>
         {runButton}
       </div>
       <SplitPane
         left={
           <section className="pane pane-code" aria-label="Code">
             <header className="bar">
-              <div className="file-tab">
-                <img src={pythonIcon} alt="" width="17" height="17" />
-                <FileName name={file.name} extension=".py" editing={renaming} onEditing={setRenaming} onRename={(name) => setFile((f) => ({ ...f, name }))} />
+              <div className="file-tabs" ref={tabList}>
+                {open.map((path) => (
+                  <div key={path} className="file-tab" data-active={path === active || undefined}>
+                    {path.endsWith('.py') ? <img src={pythonIcon} alt="" width="16" height="16" /> : <FileText size={15} />}
+                    {path === active
+                      ? <FileName name={path} extension={extensionOf(path)} editing={renaming} onEditing={setRenaming} onRename={rename} />
+                      : <button className="file-switch" onClick={() => openTab(path)}>{path}</button>}
+                    {open.length > 1 && <button className="file-close" aria-label={`Close ${path}`} title="Close (the file is kept in Files)" onClick={() => closeTab(path)}><X size={13} /></button>}
+                  </div>
+                ))}
+                <button className="icon-btn" aria-label="New file" title="New file" onClick={newFile}><Plus size={16} /></button>
               </div>
-              <SaveStatus state={saveState} />
               <div className="bar-actions">
+                <SaveStatus />
                 <Menu label="File options" items={[
-                  { label: 'New file', icon: FilePlus, onSelect: () => replaceFile({ name: 'main.py', code: '' }, 'Started a new file') },
-                  { label: 'Open .py file', icon: FolderOpen, onSelect: () =>
-                    pickFile('.py,text/x-python', (name, code) => replaceFile({ name, code }, `Opened ${name}`)) },
-                  { label: 'Load example', icon: Lightbulb, onSelect: () => replaceFile({ name: 'main.py', code: EXAMPLE }, 'Example loaded') },
-                  '-',
+                  { label: 'Open .py file', icon: FolderOpen, onSelect: () => pickFile('.py,text/x-python', create) },
                   { label: 'Rename', icon: PencilLine, onSelect: () => setRenaming(true) },
-                  { label: 'Download', icon: Download, onSelect: () => download(file.name, file.code, 'text/x-python') },
+                  { label: 'Download', icon: Download, onSelect: () => download(active.split('/').at(-1)!, code, 'text/plain') },
                   '-',
+                  ...examples.map((e) => ({ label: e.label, icon: FileCode, onSelect: () => { create(e.file, e.code) } })),
+                  '-',
+                  { label: 'Restart Python', icon: RotateCcw, onSelect: () => { stop(); scriptRunner.restart(); shell.clear(); toast({ message: 'Python restarted' }) } },
                   { label: 'Keyboard shortcuts', icon: Keyboard, onSelect: openShortcuts },
                 ]} />
                 <span className="desktop-only">{runButton}</span>
               </div>
             </header>
-            <CodeEditor fill value={file.code} label="Python code" keys={{ 'Mod-Enter': run, 'Ctrl-Enter': run }}
-              onChange={(code) => setFile((f) => ({ ...f, code }))} onCursor={(line, column) => setCursor({ line, column })} />
+            <CodeEditor key={active} fill value={code} label={`Code in ${active}`} language={active.endsWith('.py') ? 'python' : 'text'}
+              keys={{ 'Mod-Enter': run, 'Ctrl-Enter': run }}
+              onChange={(text) => projectFiles.write(active, text)} onCursor={(line, column) => setCursor({ line, column })} />
           </section>
         }
         right={
           <section className="pane pane-output" aria-label="Results">
             <header className="bar">
               <div className="tabs">
-                {(['output', 'shell'] as const).map((id) => (
-                  <button key={id} className="tab" aria-pressed={tab === id} data-active={tab === id || undefined}
-                    onClick={() => setTab(id)}>{id === 'output' ? 'Output' : 'Shell'}</button>
+                {(['output', 'shell', 'files'] as const).map((id) => (
+                  <button key={id} className="tab" aria-pressed={tab === id} data-active={tab === id || undefined} onClick={() => setTab(id)}>{tabNames[id]}</button>
                 ))}
               </div>
-              <div className="bar-actions">
-                {End && tab === 'output' && (
-                  <span className="ending" data-status={ending.status} role="status"><End.icon size={15} />{End.text}<small>{formatTime(ending.ms)}</small></span>
-                )}
-                <button className="icon-btn" aria-label="Copy output" title="Copy output"
-                  disabled={!lines.length || tab !== 'output'} onClick={copyOutput}><Copy size={16} /></button>
-                <button className="icon-btn" aria-label="Clear output" title="Clear output"
-                  disabled={!lines.length || running || tab !== 'output'} onClick={() => { setLines([]); setEnding(null) }}><Eraser size={17} /></button>
-              </div>
+              {tab !== 'files' && (
+                <div className="bar-actions">
+                  {End && tab === 'output' && (
+                    <span className="ending" data-status={ending.status} role="status"><End.icon size={15} />{End.text}<small>{formatTime(ending.ms)}</small></span>
+                  )}
+                  <button className="icon-btn" aria-label="Copy output" title="Copy output" disabled={!view.lines.length} onClick={copyOutput}><Copy size={16} /></button>
+                  <button className="icon-btn" aria-label="Clear output" title="Clear output"
+                    disabled={!view.lines.length || view.running} onClick={() => { view.clear(); if (tab === 'output') setEnding(null) }}><Eraser size={17} /></button>
+                </div>
+              )}
             </header>
-            {tab === 'output' ? (
-              running && !lines.length ? <div className="terminal t-note">Starting…</div> :
-              <Terminal lines={lines} onInput={answer} empty={<>
-                <Play size={22} />
-                <p><b>Your output will appear here</b>Press Run or <kbd>{modKey}</kbd> <kbd>Enter</kbd></p>
-              </>} />
-            ) : (
-              <div className="empty"><SquareTerminal size={24} /><p><b>Shell</b>Try Python one line at a time. Available once the Python engine is connected.</p></div>
-            )}
+            {tab === 'output' && (program.running && !program.lines.length && !program.answer
+              ? <div className="terminal t-note">{program.progress || 'Starting…'}</div>
+              : <Terminal lines={program.lines} onInput={program.answer} empty={ending
+                ? <p>The program finished without printing anything.</p>
+                : <><Play size={22} /><p><b>Your output will appear here</b>Press Run or <kbd>{modKey}</kbd> <kbd>Enter</kbd></p></>} />)}
+            {tab === 'shell' && <Shell program={shell} blocked={program.running} />}
+            {tab === 'files' && <FilesPanel onOpen={openTab} />}
           </section>
         }
       />
       <footer className="statusbar">
-        <EngineStatus busy={running} waiting={!!answer} />
+        <EngineStatus runner={scriptRunner} busy={busy} waiting={!!(program.answer || shell.answer)} progress={program.progress || shell.progress} />
         <span className="status-right">Line {cursor.line}, column {cursor.column}</span>
       </footer>
     </div>

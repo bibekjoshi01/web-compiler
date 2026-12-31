@@ -1,20 +1,21 @@
-import { Fragment, useMemo, useRef, useState } from 'react'
-import { Play, Plus, Square } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Folder, Play, Plus, Square } from 'lucide-react'
 import jupyterIcon from '../assets/jupyter.svg'
 import { EngineStatus } from '../components/EngineStatus'
 import { FileName, SaveStatus } from '../components/FileName'
+import { FilesPanel } from '../components/FilesPanel'
 import { MenuBar } from '../components/Menu'
 import { openShortcuts } from '../components/Shortcuts'
 import { useToast } from '../components/Toast'
-import { isDemo, runner } from '../engine'
+import { notebookRunner as runner } from '../engine'
 import { download, pickFile } from '../lib/files'
 import { modKey } from '../lib/platform'
 import { useStored } from '../lib/storage'
 import { CellView, type CellActions, type CellResult } from './CellView'
+import { mergeStream } from '../lib/transcript'
 import { newCell, parseNotebook, serializeNotebook, type Cell, type Notebook } from './ipynb'
-import { demoNotebook, starterNotebook } from './starter'
+import { exampleNotebook, starterNotebook } from './starter'
 
-const makeStarter = isDemo ? demoNotebook : starterNotebook
 const highestCount = (book: Notebook) => Math.max(0, ...book.cells.map((c) => c.count ?? 0))
 type NewType = 'code' | 'markdown'
 
@@ -28,17 +29,20 @@ function AddCell({ onAdd, end }: { onAdd: (type: NewType) => void; end?: boolean
 }
 
 export function NotebookWorkspace() {
-  const [first] = useState(makeStarter)
-  const [book, setBook, saveState] = useStored<Notebook>('notebook', first)
+  const [first] = useState(starterNotebook)
+  const [book, setBook] = useStored<Notebook>('notebook', first)
   const [selected, setSelected] = useState<string | null>(book.cells[0]?.id ?? null)
   const [editing, setEditing] = useState<string | null>(null) // The text cell open for editing.
   const [renaming, setRenaming] = useState(false)
   const [queue, setQueue] = useState<string[]>([]) // The first entry is the running cell.
   const [results, setResults] = useState<Record<string, CellResult>>({})
-  const [question, setQuestion] = useState<{ prompt: string; answer: (text: string) => void } | null>(null)
+  const [question, setQuestion] = useState<{ answer: (text: string | null) => void } | null>(null)
+  const [progress, setProgress] = useState('')
+  const [showFiles, setShowFiles] = useState(false)
   const [deleted, setDeleted] = useState<{ cell: Cell; index: number }[]>([])
   const abort = useRef<AbortController | null>(null)
   const counter = useRef(highestCount(book))
+  const restarts = useRef(0)
   const lastKey = useRef({ key: '', time: 0 })
   const list = useRef<HTMLDivElement>(null)
   const toast = useToast()
@@ -71,6 +75,7 @@ export function NotebookWorkspace() {
   async function runCells(cells: Cell[]) {
     if (abort.current || !cells.length) return
     const controller = (abort.current = new AbortController())
+    const session = restarts.current
     setQueue(cells.map((c) => c.id))
     try {
       for (const cell of cells) {
@@ -86,27 +91,50 @@ export function NotebookWorkspace() {
           code: cell.source,
           mode: 'cell',
           signal: controller.signal,
+          name: '',
+          count: counter.current + 1,
+          onClear: () => patch(cell.id, () => ({ outputs: [] })),
+          onProgress: setProgress,
           onOutput: (out) => {
             start()
             patch(cell.id, (c) => {
               const prev = c.outputs.at(-1)
               // Join consecutive prints, as Jupyter does.
               if (out.output_type === 'stream' && prev?.output_type === 'stream' && prev.name === out.name)
-                return { outputs: [...c.outputs.slice(0, -1), { ...prev, text: prev.text + out.text }] }
+                return { outputs: [...c.outputs.slice(0, -1), { ...prev, text: mergeStream(prev.text, out.text) }] }
+              if (out.output_type === 'stream') out = { ...out, text: mergeStream('', out.text) }
               return { outputs: [...c.outputs, out] }
             })
           },
-          requestInput: (prompt) =>
+          requestInput: () =>
             new Promise((resolve, reject) => {
-              controller.signal.addEventListener('abort', () => reject(controller.signal.reason), { once: true })
-              setQuestion({ prompt, answer: (text) => { setQuestion(null); resolve(text) } })
+              controller.signal.addEventListener('abort', () => { setQuestion(null); reject(controller.signal.reason) }, { once: true })
+              setQuestion({ answer: (text) => {
+                setQuestion(null)
+                // Keep the answer next to its question, as Colab does.
+                patch(cell.id, (c) => {
+                  const prev = c.outputs.at(-1)
+                  const typed = (text ?? '') + '\n'
+                  return prev?.output_type === 'stream' && prev.name === 'stdout'
+                    ? { outputs: [...c.outputs.slice(0, -1), { ...prev, text: prev.text + typed }] }
+                    : { outputs: [...c.outputs, { output_type: 'stream', name: 'stdout', text: typed }] }
+                })
+                resolve(text)
+              } })
             }),
         })
-        if (result.status === 'unavailable') return toast({ message: result.message })
+        if (restarts.current !== session) return // Restarted while running.
         start()
+        if (result.lost) {
+          counter.current = 0
+          setCells((all) => all.map((c) => ({ ...c, count: null })))
+          setResults({ [cell.id]: { status: result.status, ms: result.ms ?? performance.now() - began,
+            hint: `${result.hint ?? 'This cell did not respond to Stop, so Python was restarted.'} Variables are cleared, so run your earlier cells again.` } })
+          return
+        }
         const count = ++counter.current
         patch(cell.id, () => ({ count }))
-        setResults((all) => ({ ...all, [cell.id]: { ok: result.status === 'ok', ms: performance.now() - began } }))
+        setResults((all) => ({ ...all, [cell.id]: { status: result.status, ms: result.ms ?? performance.now() - began, hint: result.hint } }))
         if (result.status !== 'ok') return
         setQueue((q) => q.slice(1))
       }
@@ -115,14 +143,16 @@ export function NotebookWorkspace() {
     } finally {
       abort.current = null
       setQuestion(null)
+      setProgress('')
       setQueue([])
     }
   }
   const stop = () => abort.current?.abort()
   const runnable = (cells: Cell[]) => cells.filter((c) => c.type === 'code' && c.source.trim())
   const runAll = () => runCells(runnable(book.cells))
-  const restart = async (thenRun: boolean) => {
-    await runner.restart()
+  const restart = (thenRun: boolean) => {
+    restarts.current++
+    runner.restart()
     counter.current = 0
     setResults({})
     setCells((cells) => cells.map((c) => ({ ...c, count: null })))
@@ -190,6 +220,7 @@ export function NotebookWorkspace() {
       focusCell(id, 'select')
     },
     clear: (id) => patch(id, () => ({ outputs: [], count: null })),
+    undoDelete,
   }
   const latestUndo = useRef(undoDelete)
   latestUndo.current = undoDelete
@@ -206,6 +237,7 @@ export function NotebookWorkspace() {
     duplicate: (...a) => latest.current.duplicate(...a),
     convert: (...a) => latest.current.convert(...a),
     clear: (...a) => latest.current.clear(...a),
+    undoDelete: () => latest.current.undoDelete(),
   }), [])
 
   const at = book.cells.findIndex((c) => c.id === selected)
@@ -215,7 +247,9 @@ export function NotebookWorkspace() {
   /** Jupyter and Colab's single-key shortcuts, active when a cell is selected but not being typed in. */
   const onKeyDown = (e: React.KeyboardEvent) => {
     const target = e.target as HTMLElement
-    if (e.defaultPrevented || !current) return
+    if (e.defaultPrevented) return
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') return // Handled below.
+    if (!current) return
     if (target.closest('.cm-editor')) {
       if (e.key === 'Escape') { setEditing(null); focusCell(current.id, 'select') }
       return
@@ -250,6 +284,19 @@ export function NotebookWorkspace() {
     if (handled) e.preventDefault()
   }
 
+  // Undo delete works wherever the focus is. Editors handle the key themselves, and pass it
+  // on through undoDelete once there is no typing left to undo.
+  useEffect(() => {
+    const onUndo = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.shiftKey || e.altKey || !(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'z') return
+      if (!list.current?.offsetParent || (e.target as HTMLElement).closest?.('input, dialog')) return
+      e.preventDefault()
+      latestUndo.current()
+    }
+    window.addEventListener('keydown', onUndo)
+    return () => window.removeEventListener('keydown', onUndo)
+  }, [])
+
   const replaceBook = (next: Notebook, message: string) => {
     const previous = { book, results, deleted, count: counter.current }
     const show = (b: Notebook) => { setBook(b); setEditing(null); setSelected(b.cells[0]?.id ?? null) }
@@ -276,13 +323,13 @@ export function NotebookWorkspace() {
     { label: 'File', items: [
       { label: 'New notebook', disabled: running, onSelect: () => replaceBook({ name: 'Untitled.ipynb', metadata: {}, cells: [newCell('code')] }, 'Started a new notebook') },
       { label: 'Open notebook', disabled: running, onSelect: open },
-      { label: 'Open example', disabled: running, onSelect: () => replaceBook(makeStarter(), 'Example opened') },
+      { label: 'Open example', disabled: running, onSelect: () => replaceBook(exampleNotebook(), 'Example opened') },
       '-' as const,
       { label: 'Rename', onSelect: () => setRenaming(true) },
       { label: 'Download .ipynb', onSelect: () => download(book.name, serializeNotebook(book), 'application/x-ipynb+json') },
     ] },
     { label: 'Edit', items: [
-      { label: 'Undo delete cell', shortcut: 'Z', disabled: !deleted.length, onSelect: undoDelete },
+      { label: 'Undo delete cell', shortcut: `${modKey} Z`, disabled: !deleted.length, onSelect: undoDelete },
       '-' as const,
       { label: 'Duplicate cell', disabled: !current, onSelect: () => impl.duplicate(current.id) },
       { label: 'Delete cell', shortcut: 'D D', disabled: !current || queue.includes(current.id), onSelect: () => impl.remove(current.id) },
@@ -301,8 +348,8 @@ export function NotebookWorkspace() {
       { label: 'Run cell and all below', disabled: running || !current, onSelect: () => runCells(runnable(book.cells.slice(at))) },
       '-' as const,
       { label: 'Stop', disabled: !running, onSelect: stop },
-      { label: 'Restart session', disabled: running || !runner.available, onSelect: () => restart(false) },
-      { label: 'Restart and run all', disabled: running || !runner.available, onSelect: () => restart(true) },
+      { label: 'Restart session', onSelect: () => { stop(); restart(false) } },
+      { label: 'Restart and run all', disabled: running, onSelect: () => restart(true) },
     ] },
     { label: 'Help', items: [{ label: 'Keyboard shortcuts', onSelect: openShortcuts }] },
   ]
@@ -314,7 +361,7 @@ export function NotebookWorkspace() {
         <div>
           <div className="nb-title">
             <FileName name={book.name} extension=".ipynb" editing={renaming} onEditing={setRenaming} onRename={(name) => setBook((b) => ({ ...b, name }))} />
-            <SaveStatus state={saveState} />
+            <SaveStatus />
           </div>
           <MenuBar menus={menus} />
         </div>
@@ -328,8 +375,10 @@ export function NotebookWorkspace() {
         ) : (
           <button className="btn btn-quiet" onClick={runAll}><Play size={14} fill="currentColor" />Run all</button>
         )}
-        <EngineStatus busy={running} waiting={!!question} />
+        <EngineStatus runner={runner} busy={running} waiting={!!question} progress={progress} />
+        <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>
       </div>
+      <div className="nb-main">
       <div className="notebook" ref={list} onKeyDown={onKeyDown}>
         <div className="notebook-page">
           {book.cells.map((cell, i) => (
@@ -339,13 +388,15 @@ export function NotebookWorkspace() {
                 state={queue[0] === cell.id ? 'running' : queue.includes(cell.id) ? 'queued' : 'idle'} result={results[cell.id]} busy={running} actions={actions} />
               {question && queue[0] === cell.id && (
                 <form className="cell-input" onSubmit={(e) => { e.preventDefault(); question.answer(String(new FormData(e.currentTarget).get('answer') ?? '')) }}>
-                  <label>{question.prompt || 'Input'} <input name="answer" autoFocus autoComplete="off" /></label>
+                  <input name="answer" aria-label="Program input" placeholder="Type your answer, then press Enter" autoFocus autoComplete="off" />
                 </form>
               )}
             </Fragment>
           ))}
           <AddCell end onAdd={(type) => insert(book.cells.length, type)} />
         </div>
+      </div>
+      {showFiles && <aside className="files-side" aria-label="Files"><FilesPanel onClose={() => setShowFiles(false)} /></aside>}
       </div>
     </div>
   )
