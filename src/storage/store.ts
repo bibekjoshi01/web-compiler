@@ -27,6 +27,9 @@ export const subscribe = (listener: () => void) => {
 export const isUnsaved = (store: StoreName, key: string) => unsaved.has(`${store}/${key}`)
 export const saveFailed = () => failed
 
+/** Work that must reach save() before the page closes. */
+export const beforeClose = new Set<() => void>()
+
 export async function openStorage(use: StorageBackend) {
   backend = use
   try {
@@ -38,6 +41,7 @@ export async function openStorage(use: StorageBackend) {
   }
   restoreJournal()
   window.addEventListener('pagehide', () => {
+    beforeClose.forEach((finish) => finish())
     writeJournal()
     flush()
   })

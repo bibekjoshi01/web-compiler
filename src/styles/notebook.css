@@ -10,7 +10,14 @@
 .nb-header .engine i { flex: none; }
 .nb-header .engine span { overflow: hidden; text-overflow: ellipsis; }
 .rule { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
-.nb-main { flex: 1; min-height: 0; display: flex; }
+.nb-workspace { display: grid; grid-template: "head head" auto "tools tools" auto "files page" minmax(0, 1fr) / auto minmax(0, 1fr); }
+.nb-header { grid-area: head; }
+.nb-toolbar { grid-area: tools; }
+.nb-workspace > .files-side { grid-area: files; min-height: 0; }
+.notebook, .nb-empty { grid-area: page; }
+.nb-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; background: var(--surface); }
+.nb-empty p { margin: 0; max-width: 44ch; color: var(--muted); }
+.nb-empty div { display: flex; gap: 8px; }
 .nb-toolbar [aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); }
 .notebook { flex: 1; min-width: 0; overflow: auto; background: var(--surface); }
 .notebook-page { max-width: 1080px; margin: 0 auto; padding: 14px 28px 35vh 12px; }
@@ -76,7 +83,8 @@
 .out-html tbody tr:hover { background: var(--hover); }
 
 @media (max-width: 760px) {
-  .nb-main { position: relative; }
+  .nb-workspace { position: relative; }
+  .nb-workspace > .files-side { grid-area: page; justify-self: start; position: relative; }
   .nb-title .file-name-input { width: 150px; }
   .nb-header { padding-inline: 12px; }
   .nb-toolbar { padding-inline: 6px 12px; }

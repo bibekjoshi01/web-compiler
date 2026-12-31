@@ -8,7 +8,9 @@ import { projectFiles } from '@/storage/projectFiles'
 import { openStorage } from '@/storage/store'
 import { ToastProvider } from '@/ui/Toast'
 import { App } from './App'
+import { workspaceFromUrl } from './workspaces'
 
+workspaceFromUrl().load().catch(() => {}) // Start downloading the screen while saved work is read.
 await openStorage(new IndexedDbBackend())
 projectFiles.load()
 

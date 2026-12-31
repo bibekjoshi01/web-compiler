@@ -1,7 +1,6 @@
 import { newCell, type Notebook } from './ipynb'
 
 export const starterNotebook = (): Notebook => ({
-  name: 'notebook.ipynb',
   metadata: {},
   cells: [
     newCell('markdown', '# My first notebook\n\nMix notes and code in one place. Double-click this text to edit it.'),

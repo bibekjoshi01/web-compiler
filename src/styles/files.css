@@ -5,30 +5,33 @@
 .files .icon-btn { width: 26px; height: 26px; flex: none; }
 .files ul { margin: 0; padding: 0; list-style: none; }
 .files li { position: relative; display: flex; align-items: center; height: 28px; }
+.files li { background: var(--paper); }
 .files li:hover { background: var(--hover); }
 .files li[data-active] { background: var(--accent-soft); }
+.files li[data-drop] { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .files li small { flex: none; margin: 0 14px 0 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .files-name { flex: 1; align-self: stretch; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; text-align: left; }
 button.files-name:focus-visible { outline-offset: -2px; }
 :is(.files-name, .files-new) > :is(img, svg) { flex: none; color: var(--muted); }
+:is(.files-name, .files-new) > svg + svg { margin-left: -5px; }
 .files-name span { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .files-actions { display: flex; margin-right: 8px; }
-.files-new { display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 16px; }
-.files-new input { flex: 1; min-width: 0; height: 24px; padding: 0 4px; border: 1px solid var(--accent); border-radius: 3px; outline: none; background: var(--surface); }
+.files-new { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding-right: 8px; }
+.files-input { flex: 1; min-width: 0; height: 24px; padding: 0 4px; border: 1px solid var(--accent); border-radius: 3px; outline: none; background: var(--surface); }
 .files-note { margin: 12px 16px; font-size: 13px; color: var(--muted); text-align: center; }
 .file-editor { height: min(60dvh, 520px); margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 
 /* With a mouse, a row's buttons take the place of its size while it is pointed at. */
 @media (hover: hover) {
-  .files-actions { position: absolute; right: 0; opacity: 0; }
+  .files-actions { position: absolute; right: 0; margin: 0; padding: 0 8px 0 4px; background: inherit; opacity: 0; }
   .files li:is(:hover, :focus-within) .files-actions { opacity: 1; }
   .files li:is(:hover, :focus-within) small { visibility: hidden; }
 }
 .files-side { width: 290px; flex: none; display: flex; border-right: 1px solid var(--line); background: var(--paper); }
 
 @media (max-width: 760px) {
-  .files li, .files-new { height: 40px; }
+  .files li { height: 40px; }
   .files .icon-btn { width: 36px; height: 36px; }
-  .files-new input { height: 32px; font-size: 16px; }
+  .files-input { height: 32px; font-size: 16px; }
   .files-side { position: absolute; z-index: 20; inset: 0 auto 0 0; width: min(320px, 100%); box-shadow: 0 0 24px rgb(15 23 42 / .2); }
 }

@@ -10,7 +10,6 @@ export interface Cell {
   extra: Record<string, unknown>
 }
 export interface Notebook {
-  name: string
   cells: Cell[]
   metadata: Record<string, unknown>
 }
@@ -45,7 +44,11 @@ function parseOutput(raw: unknown): Output[] {
   }
 }
 
+export const blankNotebook = (): Notebook => ({ metadata: {}, cells: [newCell('code')] })
+
+/** `name` is for the error message. An empty file is a new notebook. */
 export function parseNotebook(name: string, text: string): Notebook {
+  if (!text.trim()) return blankNotebook()
   let raw: unknown
   try {
     raw = JSON.parse(text)
@@ -67,7 +70,7 @@ export function parseNotebook(name: string, text: string): Notebook {
       count: typeof execution_count === 'number' ? execution_count : null,
     }
   })
-  return { name, cells, metadata: isObject(raw.metadata) ? raw.metadata : {} }
+  return { cells, metadata: isObject(raw.metadata) ? raw.metadata : {} }
 }
 
 const lines = (text: string) => text.match(/[^\n]*\n|[^\n]+$/g) ?? []

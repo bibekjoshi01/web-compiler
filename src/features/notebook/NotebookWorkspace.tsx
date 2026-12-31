@@ -1,117 +1,79 @@
-import { Fragment, useState } from 'react'
-import { Folder, Play, Plus, Square } from 'lucide-react'
+import { useEffect, useMemo, useRef } from 'react'
+import { Folder } from 'lucide-react'
 import jupyterIcon from '@/assets/jupyter.svg'
 import { notebookRunner } from '@/engine'
-import { EngineStatus } from '@/features/shared/EngineStatus'
 import { FilesPanel } from '@/features/shared/FilesPanel'
-import { SaveWarning } from '@/features/shared/SaveWarning'
-import { useStableActions } from '@/lib/useStableActions'
-import { useUnsaved } from '@/storage/useStored'
-import { FileName } from '@/ui/FileName'
-import { MenuBar } from '@/ui/Menu'
+import { useOpenNotebook } from '@/features/shared/openNotebook'
+import { baseName } from '@/lib/fileNames'
+import { pickFile } from '@/lib/files'
+import { projectFiles, useFileList } from '@/storage/projectFiles'
+import { useStored } from '@/storage/useStored'
 import { useToast } from '@/ui/Toast'
-import { UnsavedDot } from '@/ui/UnsavedDot'
-import { AddCell } from './AddCell'
-import { CellView, type CellActions } from './CellView'
-import type { Notebook } from './ipynb'
-import { notebookMenus } from './menus'
-import { useCellRunner } from './useCellRunner'
-import { useNotebook } from './useNotebook'
-import { useNotebookKeys } from './useNotebookKeys'
+import { parseNotebook, type Notebook } from './ipynb'
+import { importNotebook, newNotebook } from './library'
+import { NotebookEditor } from './NotebookEditor'
+
+export { prepareNotebooks } from './library'
+
+/** Reads the notebook when it is opened. The editor keeps it up to date from then on. */
+function readNotebook(path: string): { book?: Notebook; problem?: string } {
+  const text = projectFiles.text(path)
+  try {
+    if (text === null) throw new Error(`${baseName(path)} is not a valid notebook file.`)
+    return { book: parseNotebook(baseName(path), text) }
+  } catch (error) {
+    return { problem: (error as Error).message }
+  }
+}
 
 export function NotebookWorkspace() {
-  const notebook = useNotebook()
-  const runner = useCellRunner(notebook)
-  const [renaming, setRenaming] = useState(false)
-  const unsaved = useUnsaved('state', 'notebook')
-  const [showFiles, setShowFiles] = useState(false)
+  const { path, session } = useOpenNotebook()
+  const files = useFileList()
+  const exists = files.some((f) => f.path === path)
+  const [showFiles, setShowFiles] = useStored('notebookFiles', false, { quiet: true })
   const toast = useToast()
-  const { book, addAt } = notebook
-  const { running, queue, question } = runner
 
-  const actions = useStableActions<CellActions>({
-    edit: (id, source) => notebook.patch(id, () => ({ source })),
-    select: notebook.select,
-    setEditing: notebook.edit,
-    stop: runner.stop,
-    move: notebook.move,
-    duplicate: notebook.duplicate,
-    clear: notebook.clear,
-    undoDelete: notebook.undoDelete,
-    convert: (id, type) => { if (!queue.includes(id)) notebook.convert(id, type) },
-    remove: (id) => {
-      if (queue.includes(id)) return
-      notebook.remove(id)
-      toast({ message: 'Cell deleted', undo: () => actions.undoDelete() })
-    },
-    run: (id, after) => {
-      const index = notebook.indexOf(id)
-      const cell = book.cells[index]
-      if (!cell) return
-      if (cell.type === 'code') runner.run([cell])
-      else notebook.edit(id, false)
-      const next = book.cells[index + 1]
-      if (after === 'insert' || (after === 'next' && !next)) notebook.insert(index + 1, 'code')
-      else if (after === 'next') notebook.goTo(next, next.type === 'markdown' ? 'select' : 'type')
-    },
+  // Only when another notebook is opened: renaming the open one must not read it again.
+  const { book, problem } = useMemo(() => (path && exists ? readNotebook(path) : {}) as ReturnType<typeof readNotebook>, [session, exists])
+
+  // Each notebook gets its own Python, so variables never leak from one to another.
+  const last = useRef(session)
+  useEffect(() => {
+    if (last.current !== session) notebookRunner.restart()
+    last.current = session
+  }, [session])
+
+  const open = () => pickFile('.ipynb', (name, text) => {
+    try {
+      toast({ message: `Opened ${baseName(importNotebook(name, text))}` })
+    } catch (error) {
+      toast({ message: (error as Error).message })
+    }
   })
-  const onKeyDown = useNotebookKeys(notebook, actions)
-
-  const replace = (next: Notebook, message: string) => {
-    const undoBook = notebook.replace(next)
-    const undoRunner = runner.reset(next)
-    toast({ message, undo: () => { undoBook(); undoRunner() } })
-  }
-  const menus = notebookMenus({ notebook, runner, actions, replace, rename: () => setRenaming(true), showError: (message) => toast({ message }) })
+  const create = () => { toast({ message: `Created ${baseName(newNotebook())}` }) }
 
   return (
-    <div className="workspace">
-      <header className="nb-header">
-        <img src={jupyterIcon} alt="" width="30" height="30" />
-        <div>
-          <div className="nb-title">
-            <FileName name={book.name} extension=".ipynb" editing={renaming} onEditing={setRenaming} onRename={notebook.rename} />
-            <UnsavedDot on={unsaved} />
-            <SaveWarning />
-          </div>
-          <MenuBar menus={menus} />
-        </div>
-        <EngineStatus runner={notebookRunner} busy={running} waiting={!!question} progress={runner.progress} />
-      </header>
-
-      <div className="nb-toolbar">
-        <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>
-        <span className="rule" />
-        <button className="btn btn-quiet" title="Add code below the selected cell" onClick={() => notebook.insert(addAt, 'code')}><Plus size={16} />Code</button>
-        <button className="btn btn-quiet" title="Add text below the selected cell" onClick={() => notebook.insert(addAt, 'markdown')}><Plus size={16} />Text</button>
-        <span className="rule" />
-        {running
-          ? <button className="btn btn-quiet btn-quiet-stop" onClick={runner.stop}><Square size={13} fill="currentColor" />Stop</button>
-          : <button className="btn btn-quiet" onClick={() => runner.runFrom(0)}><Play size={14} fill="currentColor" />Run all</button>}
-      </div>
-
-      <div className="nb-main">
-        {showFiles && <aside className="files-side" aria-label="Files"><FilesPanel onClose={() => setShowFiles(false)} /></aside>}
-        <div className="notebook" ref={notebook.listRef} onKeyDown={onKeyDown}>
-          <div className="notebook-page">
-            {book.cells.map((cell, i) => (
-              <Fragment key={cell.id}>
-                <AddCell onAdd={(type) => notebook.insert(i, type)} />
-                <CellView cell={cell} index={i} last={i === book.cells.length - 1}
-                  selected={notebook.selected === cell.id} editing={notebook.editing === cell.id}
-                  state={queue[0] === cell.id ? 'running' : queue.includes(cell.id) ? 'queued' : 'idle'}
-                  result={runner.results[cell.id]} busy={running} actions={actions} />
-                {question && queue[0] === cell.id && (
-                  <form className="cell-input" onSubmit={(e) => { e.preventDefault(); question.answer(String(new FormData(e.currentTarget).get('answer') ?? '')) }}>
-                    <input name="answer" aria-label="Program input" placeholder="Type your answer, then press Enter" autoFocus autoComplete="off" />
-                  </form>
-                )}
-              </Fragment>
-            ))}
-            <AddCell end onAdd={(type) => notebook.insert(book.cells.length, type)} />
-          </div>
-        </div>
-      </div>
+    <div className="workspace nb-workspace">
+      {showFiles && <aside className="files-side" aria-label="Files"><FilesPanel active={path ?? undefined} onClose={() => setShowFiles(false)} /></aside>}
+      {path && book
+        ? <NotebookEditor key={session} path={path} first={book} showFiles={showFiles} onShowFiles={setShowFiles} onNew={create} onOpen={open} />
+        : <>
+            <header className="nb-header">
+              <img src={jupyterIcon} alt="" width="30" height="30" />
+              <h1 className="file-name">Notebooks</h1>
+            </header>
+            <div className="nb-toolbar">
+              <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>
+            </div>
+            <div className="nb-empty">
+              <b>{problem ?? 'No notebook is open'}</b>
+              <p>Choose one in Files, or start a new one.</p>
+              <div>
+                <button className="btn btn-primary" onClick={create}>New notebook</button>
+                <button className="btn btn-outline" onClick={open}>Open notebook</button>
+              </div>
+            </div>
+          </>}
     </div>
   )
 }

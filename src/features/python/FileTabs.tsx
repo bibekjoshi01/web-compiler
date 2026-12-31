@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { FileText, Plus, X } from 'lucide-react'
-import pythonIcon from '@/assets/python.svg'
+import { Plus, X } from 'lucide-react'
+import { FileKindIcon } from '@/features/shared/FileRow'
+import { baseName } from '@/lib/fileNames'
 import { useUnsaved } from '@/storage/useStored'
 import { FileName } from '@/ui/FileName'
 import { useToast } from '@/ui/Toast'
@@ -24,6 +25,9 @@ export function FileTabs({ tabs, renaming, onRenaming }: Props) {
     list.current?.querySelector('[data-active]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [active])
 
+  /** Adds the folder when two open files have the same name. */
+  const label = (path: string) => (open.some((p) => p !== path && baseName(p) === baseName(path)) ? path : baseName(path))
+
   const rename = (to: string) => {
     if (!tabs.rename(to)) toast({ message: `There is already a file called ${to}.` })
   }
@@ -32,10 +36,10 @@ export function FileTabs({ tabs, renaming, onRenaming }: Props) {
     <div className="file-tabs" ref={list}>
       {open.map((path) => (
         <div key={path} className="file-tab" data-active={path === active || undefined}>
-          {path.endsWith('.py') ? <img src={pythonIcon} alt="" width="16" height="16" /> : <FileText size={15} />}
+          <FileKindIcon path={path} />
           {path === active
-            ? <FileName name={path} extension={extensionOf(path)} editing={renaming} onEditing={onRenaming} onRename={rename} />
-            : <button className="file-switch" title={path} onClick={() => { onRenaming(false); tabs.show(path) }}>{path}</button>}
+            ? <FileName name={baseName(path)} extension={extensionOf(path)} editing={renaming} onEditing={onRenaming} onRename={rename} />
+            : <button className="file-switch" title={path} onClick={() => { onRenaming(false); tabs.show(path) }}>{label(path)}</button>}
           <TabEnd path={path} onClose={open.length > 1 ? () => tabs.close(path) : undefined} />
         </div>
       ))}

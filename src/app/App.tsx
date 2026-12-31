@@ -4,12 +4,13 @@ import { SettingsDialog } from '@/features/settings/SettingsDialog'
 import { useSettings } from '@/features/settings/useSettings'
 import { openShortcuts, Shortcuts } from '@/features/shared/Shortcuts'
 import { EditorOptions } from '@/ui/EditorOptions'
-import { workspaces } from './workspaces'
-
-const fromHash = () => workspaces.find((w) => `#${w.id}` === location.hash)?.id ?? workspaces[0].id
+import { WorkspaceView } from './WorkspaceView'
+import { workspaceFromUrl, workspaces } from './workspaces'
 
 export function App() {
-  const [active, setActive] = useState(fromHash)
+  const [active, setActive] = useState(() => workspaceFromUrl().id)
+  const [visited, setVisited] = useState([active])
+  if (!visited.includes(active)) setVisited([...visited, active])
   const settings = useSettings()
   const [settingsOpen, setSettingsOpen] = useState(false)
 
@@ -17,8 +18,13 @@ export function App() {
   const editorOptions = useMemo(() => ({ wordWrap, autocomplete: !disableAutocomplete }), [wordWrap, disableAutocomplete])
 
   useEffect(() => workspaces.find((w) => w.id === active)?.warm(), [active])
+  // Once things are quiet, download the other screens so that switching is instant.
   useEffect(() => {
-    const sync = () => setActive(fromHash())
+    const id = setTimeout(() => workspaces.forEach((w) => w.load().catch(() => {})), 4000)
+    return () => clearTimeout(id)
+  }, [])
+  useEffect(() => {
+    const sync = () => setActive(workspaceFromUrl().id)
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
   }, [])
@@ -41,9 +47,9 @@ export function App() {
         </span>
       </nav>
       <main>
-        {/* All stay mounted so switching never loses output or a running program. */}
+        {/* Screens stay mounted once opened, so switching never loses output or a running program. */}
         <EditorOptions value={editorOptions}>
-          {workspaces.map(({ id, View }) => <div key={id} className="view" hidden={id !== active}><View /></div>)}
+          {workspaces.filter((w) => visited.includes(w.id)).map((w) => <div key={w.id} className="view" hidden={w.id !== active}><WorkspaceView workspace={w} /></div>)}
         </EditorOptions>
       </main>
       <Shortcuts />

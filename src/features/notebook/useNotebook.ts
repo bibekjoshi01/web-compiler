@@ -1,16 +1,14 @@
 import { useRef, useState } from 'react'
-import { useStored } from '@/storage/useStored'
 import { newCell, type Cell, type Notebook } from './ipynb'
-import { starterNotebook } from './starter'
+import { useNotebookFile } from './useNotebookFile'
 
 export type NewType = 'code' | 'markdown'
 /** `type`: put the cursor in the editor. `select`: select the cell, so single-key shortcuts work. */
 type FocusMode = 'type' | 'select'
 
 /** The open notebook: its cells, the selection, and every way to edit them. Knows nothing about running. */
-export function useNotebook() {
-  const [first] = useState(starterNotebook)
-  const [book, setBook] = useStored<Notebook>('notebook', first)
+export function useNotebook(path: string, first: Notebook) {
+  const { book, setBook, unsaved } = useNotebookFile(path, first)
   const [selected, setSelected] = useState<string | null>(book.cells[0]?.id ?? null)
   const [editing, setEditing] = useState<string | null>(null) // The text cell open for editing.
   const [deleted, setDeleted] = useState<{ cell: Cell; index: number }[]>([])
@@ -100,14 +98,13 @@ export function useNotebook() {
   }
 
   return {
-    book, selected, editing, listRef,
+    book, unsaved, selected, editing, listRef,
     /** Position of the selected cell, or -1. */
     at,
     current: book.cells[at] as Cell | undefined,
     /** Where "add below" puts a new cell. */
     addAt: at < 0 ? book.cells.length : at + 1,
     canUndoDelete: deleted.length > 0,
-    rename: (name: string) => setBook((b) => ({ ...b, name })),
     setCells, patch, indexOf, select, goTo, focus, edit, insert, move, duplicate, convert, clear, remove, undoDelete, replace,
   }
 }

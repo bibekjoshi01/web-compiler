@@ -65,6 +65,9 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px soli
 .toast { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-radius: 9px; background: var(--ink); color: var(--paper); font-size: 14px; box-shadow: 0 8px 24px rgb(15 23 42 / .2); }
 .toast button { padding: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
+.editor-loading { padding: 12px 0 12px 66px; font: var(--code-size)/1.65 var(--mono); white-space: pre; overflow: hidden; color: var(--ink); }
+.editor-loading[data-plain] { padding-left: 14px; }
+
 @media (max-width: 760px) {
   .file-name-input { width: 150px; }
   .menubar { position: relative; }

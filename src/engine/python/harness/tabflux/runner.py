@@ -75,6 +75,7 @@ def run_script(source, name):
     scope = _new_main()
     scope["__file__"] = os.path.join(HOME, name)
     sys.argv = [name]
+    sys.path[0] = os.path.dirname(scope["__file__"])  # Imports look beside the program first.
     remember(name, source)
     try:
         with _Running():

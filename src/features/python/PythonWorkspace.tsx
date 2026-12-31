@@ -16,6 +16,8 @@ import { ResultsPane, type Ending, type ResultsTab } from './ResultsPane'
 import { useProgram } from './useProgram'
 import { useTabs } from './useTabs'
 
+export { ensureProgram } from './useTabs'
+
 export function PythonWorkspace() {
   const tabs = useTabs()
   const { active, script } = tabs

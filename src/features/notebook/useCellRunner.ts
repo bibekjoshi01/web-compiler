@@ -1,5 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { notebookRunner, type Output, type RunResult } from '@/engine'
+import { setNotebookRunning } from '@/features/shared/openNotebook'
 import { mergeStream } from '@/lib/transcript'
 import { useToast } from '@/ui/Toast'
 import { highestCount, type Cell, type Notebook } from './ipynb'
@@ -27,6 +28,14 @@ export function useCellRunner({ book, setCells, patch }: Pick<NotebookState, 'bo
   const counter = useRef(highestCount(book))
   const restarts = useRef(0)
   const toast = useToast()
+
+  // Closing the notebook, for example by deleting it, stops what it was running.
+  useEffect(() => () => abort.current?.abort(), [])
+  const running = queue.length > 0
+  useEffect(() => {
+    setNotebookRunning(running)
+    return () => setNotebookRunning(false)
+  }, [running])
 
   const ask = (cell: Cell, signal: AbortSignal) =>
     new Promise<string | null>((resolve, reject) => {
@@ -113,7 +122,7 @@ export function useCellRunner({ book, setCells, patch }: Pick<NotebookState, 'bo
     else toast({ message: 'Session restarted. Variables are cleared.' })
   }
 
-  /** Call when another notebook is opened. Returns a function that undoes it. */
+  /** Call when the whole notebook is replaced. Returns a function that undoes it. */
   const reset = (next: Notebook) => {
     const count = counter.current
     counter.current = highestCount(next)
@@ -121,6 +130,6 @@ export function useCellRunner({ book, setCells, patch }: Pick<NotebookState, 'bo
     return () => { counter.current = count; setResults(results) }
   }
 
-  return { running: queue.length > 0, queue, results, question, progress, run, runFrom, stop, restart, reset }
+  return { running, queue, results, question, progress, run, runFrom, stop, restart, reset }
 }
 export type CellRunner = ReturnType<typeof useCellRunner>

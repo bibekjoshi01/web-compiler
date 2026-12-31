@@ -1,7 +1,10 @@
 import { useRef } from 'react'
 import { Bold, Code, Heading, Italic, Link, List, ListOrdered } from 'lucide-react'
+import { markdown } from '@codemirror/lang-markdown'
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import { CodeEditor } from '@/ui/CodeEditor'
+
+const language = markdown()
 
 const tools = [
   { label: 'Heading', icon: Heading, line: '## ' },
@@ -53,7 +56,7 @@ export function TextEditor({ value, label, html, keys, onChange, onUndoEmpty }: 
         ))}
       </div>
       <div className="text-panes">
-        <CodeEditor editorRef={editor} value={value} label={label} language="markdown" lineNumbers={false} autoFocus keys={keys} onUndoEmpty={onUndoEmpty} onChange={onChange} />
+        <CodeEditor editorRef={editor} value={value} label={label} language={language} wrap lineNumbers={false} autoFocus keys={keys} onUndoEmpty={onUndoEmpty} onChange={onChange} />
         <div className="prose" aria-label="Preview">
           {value.trim() ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className="faint">Preview appears here</p>}
         </div>
