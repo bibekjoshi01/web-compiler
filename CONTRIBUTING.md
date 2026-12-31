@@ -11,7 +11,7 @@ Small, focused changes are the easiest to review.
    npm test
    ```
 
-4. Open a pull request.
+4. Open a pull request. GitHub runs the same checks on every push.
 
 ## Commits and pull requests
 

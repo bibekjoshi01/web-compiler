@@ -1,5 +1,7 @@
 # Tabflux Compiler
 
+[![CI](https://github.com/bibekjoshi01/web-compiler/actions/workflows/ci.yml/badge.svg)](https://github.com/bibekjoshi01/web-compiler/actions/workflows/ci.yml)
+
 Learn Python in the browser, with scripts and Jupyter notebooks. Nothing to install, and programs behave as they would on a PC.
 
 - **Python:** editor, file tabs, output, `input()`, a shell and project files in folders.
