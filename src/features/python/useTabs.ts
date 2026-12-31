@@ -14,7 +14,7 @@ function ensureProgram() {
 export function useTabs() {
   useState(ensureProgram)
   const files = useFileList()
-  const [tabs, setTabs] = useStored('tabs', { open: ['main.py'], active: 'main.py' })
+  const [tabs, setTabs] = useStored('tabs', { open: ['main.py'], active: 'main.py' }, { quiet: true })
   useEffect(ensureProgram, [files])
 
   // A program or the Files panel may have deleted an open file.

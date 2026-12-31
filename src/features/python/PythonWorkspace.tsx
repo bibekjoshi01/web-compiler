@@ -23,7 +23,7 @@ export function PythonWorkspace() {
   const code = useFileText(active) ?? ''
   const program = useProgram()
   const shell = useProgram()
-  const [split, setSplit] = useStored('split', 52)
+  const [split, setSplit] = useStored('split', 52, { quiet: true })
   const [ending, setEnding] = useState<Ending | null>(null)
   const [resultsTab, setResultsTab] = useState<ResultsTab>('output')
   const [mobileView, setMobileView] = useState<'code' | 'output'>('code')

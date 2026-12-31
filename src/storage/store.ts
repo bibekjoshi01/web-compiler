@@ -41,10 +41,10 @@ export async function openStorage(use: StorageBackend) {
   })
 }
 
-/** `undefined` deletes the entry. */
-export function save(store: StoreName, key: string, value: unknown) {
+/** `undefined` deletes the entry. `quiet` leaves the save status alone. */
+export function save(store: StoreName, key: string, value: unknown, quiet = false) {
   pending.set(`${store}/${key}`, { store, key, value })
-  if (state !== 'failed') setState('saving')
+  if (!quiet && state !== 'failed') setState('saving')
   timer ||= window.setTimeout(flush, 300)
 }
 
