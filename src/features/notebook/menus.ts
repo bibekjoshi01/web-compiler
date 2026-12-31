@@ -28,17 +28,17 @@ export function notebookMenus({ notebook, runner, actions, replace, rename, path
 
   return [
     { label: 'File', items: [
-      { label: 'New notebook', disabled: running, onSelect: onNew },
-      { label: 'Open notebook', disabled: running, onSelect: onOpen },
+      { label: 'New Notebook', disabled: running, onSelect: onNew },
+      { label: 'Open Notebook', disabled: running, onSelect: onOpen },
       '-',
       { label: 'Rename', onSelect: rename },
       { label: 'Download .ipynb', onSelect: () => download(baseName(path), serializeNotebook(book), 'application/x-ipynb+json') },
     ] },
     { label: 'Edit', items: [
-      { label: 'Undo delete cell', shortcut: `${modKey} Z`, disabled: !notebook.canUndoDelete, onSelect: actions.undoDelete },
+      { label: 'Undo Delete Cell', shortcut: `${modKey} Z`, disabled: !notebook.canUndoDelete, onSelect: actions.undoDelete },
       '-',
-      { label: 'Duplicate cell', disabled: !current, onSelect: onCurrent(actions.duplicate) },
-      { label: 'Delete cell', shortcut: 'D D', disabled: !current || queue.includes(current.id), onSelect: onCurrent(actions.remove) },
+      { label: 'Duplicate Cell', disabled: !current, onSelect: onCurrent(actions.duplicate) },
+      { label: 'Delete Cell', shortcut: 'D D', disabled: !current || queue.includes(current.id), onSelect: onCurrent(actions.remove) },
       '-',
       { label: 'Clear all outputs', disabled: running || !book.cells.some((c) => c.outputs.length), onSelect: clearOutputs },
     ] },

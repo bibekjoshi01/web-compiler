@@ -69,8 +69,8 @@ export function NotebookWorkspace() {
               <b>{problem ?? 'No notebook is open'}</b>
               <p>Choose one in Files, or start a new one.</p>
               <div>
-                <button className="btn btn-primary" onClick={create}>New notebook</button>
-                <button className="btn btn-outline" onClick={open}>Open notebook</button>
+                <button className="btn btn-primary" onClick={create}>New Notebook</button>
+                <button className="btn btn-outline" onClick={open}>Open Notebook</button>
               </div>
             </div>
           </>}
