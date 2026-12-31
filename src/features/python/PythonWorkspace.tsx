@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Download, FolderOpen, Keyboard, Library, PencilLine, Play, RotateCcw, Square } from 'lucide-react'
+import { Download, FolderOpen, Library, PencilLine, Play, RotateCcw, Square } from 'lucide-react'
 import { scriptRunner } from '@/engine'
 import { EngineStatus } from '@/features/shared/EngineStatus'
 import { openLibraries } from '@/features/shared/Libraries'
 import { SaveStatus } from '@/features/shared/SaveStatus'
-import { openShortcuts } from '@/features/shared/Shortcuts'
 import { download, pickFile } from '@/lib/files'
 import { modKey } from '@/lib/platform'
 import { projectFiles, useFileText } from '@/storage/projectFiles'
@@ -81,7 +80,6 @@ export function PythonWorkspace() {
                   { label: 'Available libraries', icon: Library, onSelect: openLibraries },
                   '-',
                   { label: 'Restart Python', icon: RotateCcw, onSelect: restart },
-                  { label: 'Keyboard shortcuts', icon: Keyboard, onSelect: openShortcuts },
                 ]} />
                 <span className="desktop-only">{runButton}</span>
               </div>
