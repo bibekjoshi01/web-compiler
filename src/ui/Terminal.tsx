@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Line } from '@/lib/transcript'
 import { Ansi } from './Ansi'
+import { Hint } from './Hint'
 
 interface Props {
   lines: Line[]
@@ -12,9 +13,11 @@ interface Props {
   startWith?: string
   empty?: React.ReactNode
   label?: string
+  /** Shows a line of a file in the editor. */
+  onGoTo?: (file: string, line: number) => void
 }
 
-export function Terminal({ lines, onInput, history = [], startWith = '', empty, label = 'Program output' }: Props) {
+export function Terminal({ lines, onInput, history = [], startWith = '', empty, label = 'Program output', onGoTo }: Props) {
   const [text, setText] = useState('')
   const [back, setBack] = useState(0)
   const box = useRef<HTMLDivElement>(null)
@@ -48,6 +51,8 @@ export function Terminal({ lines, onInput, history = [], startWith = '', empty, 
       onClick={() => { if (!getSelection()?.toString()) input.current?.focus({ preventScroll: true }) }}>
       {lines.map((line, i) => line.kind === 'image'
         ? <img key={i} src={line.src} alt={line.alt} width={line.width} />
+        : line.kind === 'hint'
+        ? <Hint key={i} text={line.text} line={line.at?.line} onGoTo={line.at && onGoTo && (() => onGoTo(line.at!.file, line.at!.line))} />
         : <span key={i} className={`t-${line.kind}`}><Ansi text={line.text} /></span>)}
       {onInput && (
         <form onSubmit={(e) => { e.preventDefault(); submit(text) }}>

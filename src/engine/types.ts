@@ -36,8 +36,10 @@ export interface RunRequest {
 export interface RunResult {
   /** `more`: the shell needs further lines to complete a block. */
   status: 'ok' | 'error' | 'stopped' | 'more'
-  /** Plain-language help for problems specific to running in a browser. */
+  /** What went wrong in plain words. Parts between backticks are code. */
   hint?: string
+  /** Where the error is. `file` is a project file, or `Cell In[3]` in a notebook. */
+  at?: { file: string; line: number }
   /** Python had to be shut down, so variables are gone. */
   lost?: boolean
   /** Time spent running the code, without loading Python or packages. */

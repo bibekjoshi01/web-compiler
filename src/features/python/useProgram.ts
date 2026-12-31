@@ -43,7 +43,7 @@ export function useProgram() {
             })
           }),
       })
-      if (result.hint) write({ kind: 'note', text: `\n${result.hint}\n` })
+      if (result.hint) write({ kind: 'hint', text: result.hint, at: request.mode === 'script' ? result.at : undefined })
       else if (result.lost) write({ kind: 'note', text: '\nThe program did not respond to Stop, so it was shut down.\n' })
       return result
     } finally {

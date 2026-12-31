@@ -34,15 +34,16 @@ interface Props {
   /** The file open in the editor. */
   file: string
   onOpenFile: (path: string) => void
+  onGoTo: (path: string, line: number) => void
 }
 
-export function ResultsPane({ tab, onTab, program, shell, ending, onClear, file, onOpenFile }: Props) {
+export function ResultsPane({ tab, onTab, program, shell, ending, onClear, file, onOpenFile, onGoTo }: Props) {
   const toast = useToast()
   const shown = tab === 'shell' ? shell : program
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(shown.lines.map((l) => (l.kind === 'image' ? '' : l.text)).join(''))
+      await navigator.clipboard.writeText(shown.lines.map((l) => (l.kind === 'image' ? '' : l.kind === 'hint' ? `\n${l.text}\n` : l.text)).join(''))
       toast({ message: 'Output copied' })
     } catch {
       toast({ message: 'The browser blocked copying. Select the text and copy it instead.' })
@@ -66,18 +67,18 @@ export function ResultsPane({ tab, onTab, program, shell, ending, onClear, file,
           </div>
         )}
       </header>
-      {tab === 'output' && <Output program={program} finished={!!ending} />}
+      {tab === 'output' && <Output program={program} finished={!!ending} onGoTo={onGoTo} />}
       {tab === 'shell' && <Shell program={shell} blocked={program.running} />}
       {tab === 'files' && <FilesPanel active={file} onOpen={onOpenFile} />}
     </section>
   )
 }
 
-function Output({ program, finished }: { program: Program; finished: boolean }) {
+function Output({ program, finished, onGoTo }: { program: Program; finished: boolean; onGoTo: Props['onGoTo'] }) {
   const { running, lines, answer, progress } = program
   if (running && !lines.length && !answer) return <div className="terminal t-note">{progress || 'Starting…'}</div>
   return (
-    <Terminal lines={lines} onInput={answer} empty={finished
+    <Terminal lines={lines} onInput={answer} onGoTo={onGoTo} empty={finished
       ? <p>The program finished without printing anything.</p>
       : <><Play size={22} /><p><b>Your output will appear here</b>Press Run or <kbd>{modKey}</kbd> <kbd>Enter</kbd></p></>} />
   )

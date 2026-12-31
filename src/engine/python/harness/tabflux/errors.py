@@ -9,7 +9,8 @@ import traceback
 import _tabflux_js as host
 
 from . import config
-from .config import PACKAGE
+from .config import HOME, PACKAGE
+from .explain import explain
 from .streams import flush
 
 NOT_HERE = {
@@ -65,7 +66,8 @@ def _trim(summary, seen):
         _trim(inner, seen)
 
 
-def report(error):
+def report(error, running):
+    """Shows Python's own error. The explanation goes with the result."""
     flush()
     name = type(error).__name__
     try:
@@ -78,10 +80,16 @@ def report(error):
         value, text = "", name
     host.error(name, value, text.rstrip("\n"))
     try:
-        return result("error", _hint(error))
+        hint, place = explain(error, text, running)
+        hint = _hint(error) or hint
     except Exception:
+        hint = None
+    if not hint:
         return result("error")
+    if place:
+        return result("error", hint=hint, at={"file": place[0].removeprefix(HOME + "/"), "line": place[1]})
+    return result("error", hint=hint)
 
 
-def result(status, hint=None):
-    return json.dumps({"status": status, **({"hint": hint} if hint else {})})
+def result(status, **more):
+    return json.dumps({"status": status, **more})

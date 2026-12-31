@@ -28,6 +28,7 @@ Small, focused changes are the easiest to review.
 | --- | --- |
 | A language | Implement `Runner` from `src/engine/types.ts`, then add an entry to `src/app/workspaces.tsx` |
 | A server to save work | Implement `StorageBackend` from `src/storage/backend.ts`, then pass it to `openStorage()` in `src/app/main.tsx` |
+| An error explanation | Add a rule to `explain.py` in `src/engine/python/harness/tabflux/`, and cases to `tests/errors.test.mjs`. Say nothing unless the cause is certain |
 | A Python test program | Add it to `tests/programs/`. Its output is compared with desktop Python |
 
 ## Licence

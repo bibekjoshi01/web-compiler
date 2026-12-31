@@ -93,7 +93,7 @@ def run_script(source, name):
     except KeyboardInterrupt:
         return result("stopped")
     except BaseException as error:
-        return report(error)
+        return report(error, name)
     finally:
         flush()
         flush_open_files()
@@ -122,7 +122,7 @@ def run_shell(line):
         return result("stopped")
     except BaseException as error:
         _shell_lines.clear()
-        return report(error)
+        return report(error, "<shell>")
     finally:
         flush()
         flush_open_files()
@@ -163,6 +163,6 @@ def run_cell(source, count):
     except KeyboardInterrupt:
         return result("stopped")
     except BaseException as error:
-        return report(error)
+        return report(error, name)
     finally:
         flush()

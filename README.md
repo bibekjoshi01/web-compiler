@@ -5,6 +5,7 @@
 Learn Python in the browser, with scripts and Jupyter notebooks. Nothing to install, and programs behave as they would on a PC.
 
 - **Python:** editor, file tabs, output, `input()`, a shell and project files in folders.
+- **Clear errors:** Python's own message, with a plain explanation of common mistakes below it.
 - **Notebook:** code and text cells, tables, charts and `%pip install`. Keep as many as you like; each is an ordinary `.ipynb` file.
 - **Offline:** after the first visit it opens without internet, including libraries already used.
 - **Backup:** download all files as a zip, and restore them on any computer.
@@ -57,7 +58,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
 ```
 
-`public/_headers` sets them on Netlify and Cloudflare Pages.
+`vercel.json` sets them on Vercel, and `public/_headers` on Netlify and Cloudflare Pages.
 
 ## Contributing
 
@@ -67,5 +68,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 This project is source available: the code is public so that you can learn from
 it, contribute, and check how it handles your data. You may use it for learning
-and personal use. Selling it, or any
-commercial use, needs written permission from the owner. See [LICENSE](LICENSE).
+and personal use. Selling it, or any commercial use, needs written permission from
+the owner. See [LICENSE](LICENSE).

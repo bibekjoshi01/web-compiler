@@ -1,4 +1,4 @@
-import { use, useMemo, useRef } from 'react'
+import { use, useEffect, useMemo, useRef } from 'react'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import { undoDepth } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
@@ -41,6 +41,10 @@ const highlight = HighlightStyle.define([
 ])
 const base = [theme, syntaxHighlighting(highlight), indentUnit.of('    ')]
 
+/** A request to show a line. Make a new object each time. */
+export interface Jump { line: number }
+const finished = new WeakSet<Jump>() // So that opening the file again later does not repeat it.
+
 export interface EditorProps {
   value: string
   onChange: (value: string) => void
@@ -59,9 +63,10 @@ export interface EditorProps {
   onUndoEmpty?: () => void
   onCursor?: (line: number, column: number) => void
   editorRef?: React.Ref<ReactCodeMirrorRef>
+  jump?: Jump
 }
 
-export default function CodeMirrorEditor({ value, onChange, label, language = 'python', wrap, lineNumbers = true, autoFocus, fill, keys, onUndoEmpty, placeholder, onCursor, editorRef }: EditorProps) {
+export default function CodeMirrorEditor({ value, onChange, label, language = 'python', wrap, lineNumbers = true, autoFocus, fill, keys, onUndoEmpty, placeholder, onCursor, editorRef, jump }: EditorProps) {
   const { wordWrap, autocomplete } = use(EditorOptions)
   // Key handlers read through a ref so they never act on stale state.
   const latest = useRef(keys)
@@ -70,6 +75,17 @@ export default function CodeMirrorEditor({ value, onChange, label, language = 'p
   cursor.current = onCursor
   const undoEmpty = useRef(onUndoEmpty)
   undoEmpty.current = onUndoEmpty
+  const view = useRef<EditorView | null>(null)
+  const goToLine = () => requestAnimationFrame(() => {
+    if (!jump || !view.current || finished.has(jump)) return
+    finished.add(jump)
+    const { doc } = view.current.state
+    const line = doc.line(Math.min(jump.line, doc.lines))
+    const at = line.from + line.text.search(/\S|$/)
+    view.current.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'center' }) })
+    view.current.focus()
+  })
+  useEffect(() => { goToLine() }, [jump])
   const names = Object.keys(keys ?? {}).join(' ')
   const extensions = useMemo(
     () => [
@@ -98,7 +114,7 @@ export default function CodeMirrorEditor({ value, onChange, label, language = 'p
     [label, language, names, wordWrap, wrap],
   )
   return (
-    <CodeMirror ref={editorRef} className={fill ? 'editor editor-fill' : 'editor'} value={value} onChange={onChange}
+    <CodeMirror ref={editorRef} onCreateEditor={(created) => { view.current = created; goToLine() }} className={fill ? 'editor editor-fill' : 'editor'} value={value} onChange={onChange}
       extensions={extensions} theme="none" autoFocus={autoFocus} placeholder={placeholder} height={fill ? '100%' : undefined}
       basicSetup={{ lineNumbers, foldGutter: false, tabSize: 4, autocompletion: autocomplete, highlightActiveLineGutter: lineNumbers, highlightActiveLine: lineNumbers }} />
   )

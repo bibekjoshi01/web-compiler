@@ -6,7 +6,7 @@ import { useToast } from '@/ui/Toast'
 import { highestCount, type Cell, type Notebook } from './ipynb'
 import type { NotebookState } from './useNotebook'
 
-export interface CellResult { status: RunResult['status']; ms: number; hint?: string }
+export interface CellResult { status: RunResult['status']; ms: number; hint?: string; at?: RunResult['at'] }
 interface Question { answer: (text: string | null) => void }
 
 /** Joins consecutive prints, as Jupyter does. */
@@ -83,7 +83,7 @@ export function useCellRunner({ book, setCells, patch }: Pick<NotebookState, 'bo
     setQueue(runnable.map((c) => c.id))
     try {
       for (const cell of runnable) {
-        const { status, ms, hint, lost, start } = await runCell(cell, signal)
+        const { status, ms, hint, at, lost, start } = await runCell(cell, signal)
         if (restarts.current !== session) return // Restarted while running.
         start()
         if (lost) {
@@ -94,7 +94,7 @@ export function useCellRunner({ book, setCells, patch }: Pick<NotebookState, 'bo
         }
         const count = ++counter.current
         patch(cell.id, () => ({ count }))
-        setResults((all) => ({ ...all, [cell.id]: { status, ms, hint } }))
+        setResults((all) => ({ ...all, [cell.id]: { status, ms, hint, at } }))
         if (status !== 'ok') return
         setQueue((q) => q.slice(1))
       }

@@ -57,7 +57,6 @@
 .add-cell button { position: relative; display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 11px 0 8px; font-size: 12.5px; font-weight: 500; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .add-cell button:hover { background: var(--hover); }
 .cell-input { padding: 4px 0 8px 97px; font: var(--code-size) var(--mono); }
-.cell-hint { margin: 6px 15px; font-size: 13.5px; color: var(--muted); }
 .cell-input input { width: min(100%, 340px); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; padding: 5px 9px; background: var(--surface); }
 
 .text-tools { display: flex; gap: 2px; padding: 3px 6px; border-bottom: 1px solid var(--line); }

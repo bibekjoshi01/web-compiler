@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import type { EditorProps } from './CodeMirrorEditor'
 
+export type { Jump } from './CodeMirrorEditor'
+
 const load = () => import('./CodeMirrorEditor')
 const Editor = lazy(load)
 load().catch(() => {}) // Start now, before the first editor is drawn.

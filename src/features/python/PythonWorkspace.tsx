@@ -7,7 +7,7 @@ import { download, pickFile } from '@/lib/files'
 import { modKey } from '@/lib/platform'
 import { projectFiles, useFileText } from '@/storage/projectFiles'
 import { useStored } from '@/storage/useStored'
-import { CodeEditor } from '@/ui/CodeEditor'
+import { CodeEditor, type Jump } from '@/ui/CodeEditor'
 import { Menu } from '@/ui/Menu'
 import { SplitPane } from '@/ui/SplitPane'
 import { useToast } from '@/ui/Toast'
@@ -30,6 +30,7 @@ export function PythonWorkspace() {
   const [mobileView, setMobileView] = useState<'code' | 'output'>('code')
   const [renaming, setRenaming] = useState(false)
   const [cursor, setCursor] = useState({ line: 1, column: 1 })
+  const [jump, setJump] = useState<Jump & { path: string }>()
   const toast = useToast()
   const busy = program.running || shell.running
 
@@ -50,6 +51,13 @@ export function PythonWorkspace() {
     scriptRunner.restart()
     shell.clear()
     toast({ message: 'Python restarted' })
+  }
+  const goTo = (path: string, line: number) => {
+    if (!projectFiles.has(path)) return toast({ message: `${path} is no longer in Files.` })
+    setRenaming(false)
+    tabs.show(path)
+    setMobileView('code')
+    setJump({ path, line })
   }
   const create = (name: string, text: string) => { tabs.create(name, text); setMobileView('code') }
 
@@ -84,13 +92,13 @@ export function PythonWorkspace() {
               </div>
             </header>
             <CodeEditor key={active} fill value={code} label={`Code in ${active}`} language={active.endsWith('.py') ? 'python' : 'text'}
-              keys={{ 'Mod-Enter': run, 'Ctrl-Enter': run }}
+              jump={jump?.path === active ? jump : undefined} keys={{ 'Mod-Enter': run, 'Ctrl-Enter': run }}
               onChange={(text) => projectFiles.write(active, text)} onCursor={(line, column) => setCursor({ line, column })} />
           </section>
         }
         right={
           <ResultsPane tab={resultsTab} onTab={setResultsTab} program={program} shell={shell} ending={ending} onClear={clearOutput}
-            file={active} onOpenFile={(path) => { setRenaming(false); tabs.show(path); setMobileView('code') }} />
+            onGoTo={goTo} file={active} onOpenFile={(path) => { setRenaming(false); tabs.show(path); setMobileView('code') }} />
         }
       />
       <footer className="statusbar">

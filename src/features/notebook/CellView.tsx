@@ -1,7 +1,8 @@
-import { memo, useMemo } from 'react'
+import { memo, useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, Check, Code, CopyPlus, Eraser, LoaderCircle, Pencil, Play, Square, Trash2, Type, X } from 'lucide-react'
 import { marked } from 'marked'
-import { CodeEditor } from '@/ui/CodeEditor'
+import { CodeEditor, type Jump } from '@/ui/CodeEditor'
+import { Hint } from '@/ui/Hint'
 import { Menu } from '@/ui/Menu'
 import { formatTime } from '@/lib/time'
 import type { Cell } from './ipynb'
@@ -42,6 +43,8 @@ export const CellView = memo(function CellView({ cell, index, last, selected, ed
   const isCode = cell.type === 'code'
   const isText = cell.type === 'markdown'
   const html = useMemo(() => (isText ? clean(marked.parse(cell.source, { async: false })) : ''), [isText, cell.source])
+  const [jump, setJump] = useState<Jump>()
+  const errorLine = result?.at?.file === `Cell In[${cell.count}]` ? result.at.line : undefined
   const name = `${isCode ? 'Code' : isText ? 'Text' : 'Raw'} cell ${index + 1}`
   const stay = () => actions.run(id, 'stay')
   const keys = { 'Shift-Enter': () => actions.run(id, 'next'), 'Mod-Enter': stay, 'Ctrl-Enter': stay, 'Alt-Enter': () => actions.run(id, 'insert') }
@@ -81,14 +84,16 @@ export const CellView = memo(function CellView({ cell, index, last, selected, ed
           </div>
         ) : (
           <div className="cell-editor">
-            <CodeEditor value={cell.source} label={name} language={isCode ? 'python' : 'text'} lineNumbers={false} keys={keys} onUndoEmpty={actions.undoDelete} onChange={onChange}
+            <CodeEditor value={cell.source} label={name} language={isCode ? 'python' : 'text'} lineNumbers={false} jump={jump} keys={keys} onUndoEmpty={actions.undoDelete} onChange={onChange}
               placeholder={isCode ? 'Write Python code here' : undefined} />
           </div>
         )}
         {cell.outputs.length > 0 && (
           <div className="cell-output">{cell.outputs.map((o, i) => <OutputView key={i} output={o} />)}</div>
         )}
-        {result?.hint && state === 'idle' && <p className="cell-hint">{result.hint}</p>}
+        {result?.hint && state === 'idle' && (
+          <Hint text={result.hint} line={errorLine} onGoTo={errorLine && cell.source.includes('\n') ? () => setJump({ line: errorLine }) : undefined} />
+        )}
       </div>
       <div className="cell-tools">
         <button className="icon-btn" aria-label="Move cell up" title="Move up" disabled={index === 0} onClick={() => actions.move(id, -1)}><ArrowUp size={15} /></button>

@@ -33,13 +33,15 @@ function trim(text: string) {
 export type Line =
   | { kind: 'stdout' | 'stderr' | 'stdin' | 'note' | 'prompt'; text: string }
   | { kind: 'image'; src: string; alt: string; width?: number }
+  /** Explains an error. `at` is the line it is about. */
+  | { kind: 'hint'; text: string; at?: { file: string; line: number } }
 
 /** Adds to a terminal transcript. Older chunks stay untouched, so React only redraws the last. */
 export function append(lines: Line[], next: Line): Line[] {
-  if (next.kind === 'image') return [...lines, next]
+  if (next.kind === 'image' || next.kind === 'hint') return [...lines, next]
   const last = lines.at(-1)
   let result: Line[]
-  if (last && last.kind === next.kind && (last.text.length < 8000 || !last.text.endsWith('\n')))
+  if (last && last.kind !== 'image' && last.kind !== 'hint' && last.kind === next.kind && (last.text.length < 8000 || !last.text.endsWith('\n')))
     result = [...lines.slice(0, -1), { kind: last.kind, text: mergeStream(last.text, next.text) }]
   else result = [...lines, { kind: next.kind, text: mergeStream('', next.text) }]
   let size = result.reduce((n, l) => n + (l.kind === 'image' ? 0 : l.text.length), 0)
