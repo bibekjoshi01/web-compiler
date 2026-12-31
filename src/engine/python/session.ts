@@ -3,7 +3,7 @@ import {
   ACKED, CONTROL_SLOTS, INPUT_BYTES, INPUT_EOF, INPUT_LENGTH, INPUT_READY, INPUT_STATE, INTERRUPT, WAKE,
   type FromWorker, type ToWorker,
 } from './protocol'
-import type { EngineState, Output, RunRequest, RunResult } from './runner'
+import type { EngineState, Output, RunRequest, RunResult } from '../types'
 
 /** How long Python gets to react to Stop before it is shut down. */
 const STOP_GRACE = { script: 1500, shell: 2500, cell: 4000 }
@@ -33,7 +33,7 @@ export class Session {
     const shared = new SharedArrayBuffer(CONTROL_SLOTS * 4 + INPUT_BYTES)
     this.control = new Int32Array(shared, 0, CONTROL_SLOTS)
     this.inputBytes = new Uint8Array(shared, CONTROL_SLOTS * 4)
-    this.worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+    this.worker = new Worker(new URL('./worker/index.ts', import.meta.url), { type: 'module' })
     this.worker.onmessage = ({ data }: MessageEvent<FromWorker>) => this.receive(data)
     this.worker.onerror = (event) => {
       event.preventDefault()

@@ -1,4 +1,4 @@
-import type { Output } from '../engine/runner'
+import type { Output } from '@/engine'
 
 export interface Cell {
   id: string

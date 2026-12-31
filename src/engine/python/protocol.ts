@@ -1,5 +1,5 @@
 import type { FileChange } from '@/storage/projectFiles'
-import type { Output, RunResult } from './runner'
+import type { Output, RunResult } from '../types'
 
 /** Slots in the shared Int32Array that both sides can touch while Python is busy. */
 export const INTERRUPT = 0 // Set to 2 (SIGINT) to stop Python.

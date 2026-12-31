@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import type { Runner } from '../engine/runner'
+import type { Runner } from '@/engine'
 import { formatTime } from '../lib/time'
 
 const states = {

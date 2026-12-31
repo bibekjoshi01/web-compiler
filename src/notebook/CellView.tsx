@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Check, Code, CopyPlus, Eraser, LoaderCircle, Pencil
 import { marked } from 'marked'
 import { CodeEditor } from '../components/CodeEditor'
 import { Menu } from '../components/Menu'
-import type { RunResult } from '../engine/runner'
+import type { RunResult } from '@/engine'
 import { formatTime } from '../lib/time'
 import type { Cell } from './ipynb'
 import { OutputView, clean } from './OutputView'

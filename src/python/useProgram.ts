@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { scriptRunner } from '../engine'
-import type { RunRequest, RunResult } from '../engine/runner'
+import type { RunRequest, RunResult } from '@/engine'
 import { append, type Line } from '../lib/transcript'
 
 type Answer = (text: string | null) => void

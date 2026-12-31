@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import { Ansi } from '../components/Ansi'
-import type { Output } from '../engine/runner'
+import type { Output } from '@/engine'
 import { joinText } from './ipynb'
 
 // Notebook files come from anywhere: strip scripts, page-wide styles and forms.
