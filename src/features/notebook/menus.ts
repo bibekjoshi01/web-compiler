@@ -4,7 +4,6 @@ import { modKey } from '@/lib/platform'
 import type { MenuEntry } from '@/ui/Menu'
 import type { CellActions } from './CellView'
 import { newCell, parseNotebook, serializeNotebook, type Notebook } from './ipynb'
-import { exampleNotebook } from './starter'
 import type { CellRunner } from './useCellRunner'
 import type { NotebookState } from './useNotebook'
 
@@ -38,7 +37,6 @@ export function notebookMenus({ notebook, runner, actions, replace, rename, show
     { label: 'File', items: [
       { label: 'New notebook', disabled: running, onSelect: () => replace(blank(), 'Started a new notebook') },
       { label: 'Open notebook', disabled: running, onSelect: open },
-      { label: 'Open example', disabled: running, onSelect: () => replace(exampleNotebook(), 'Example opened') },
       '-',
       { label: 'Rename', onSelect: rename },
       { label: 'Download .ipynb', onSelect: () => download(book.name, serializeNotebook(book), 'application/x-ipynb+json') },
@@ -65,6 +63,8 @@ export function notebookMenus({ notebook, runner, actions, replace, rename, show
       { label: 'Restart session', onSelect: () => runner.restart(false) },
       { label: 'Restart and run all', disabled: running, onSelect: () => runner.restart(true) },
     ] },
-    { label: 'Help', items: [{ label: 'Keyboard shortcuts', onSelect: openShortcuts }] },
+    { label: 'Help', items: [
+      { label: 'Keyboard shortcuts', onSelect: openShortcuts },
+    ] },
   ]
 }

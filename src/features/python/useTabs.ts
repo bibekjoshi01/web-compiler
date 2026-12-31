@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { projectFiles, useFileList } from '@/storage/projectFiles'
 import { useStored } from '@/storage/useStored'
-import { STARTER } from './examples'
+import { STARTER } from './starter'
 
 const isPython = (path: string) => path.endsWith('.py')
 

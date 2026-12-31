@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Download, FileCode, FolderOpen, Keyboard, PencilLine, Play, RotateCcw, Square } from 'lucide-react'
+import { Download, FolderOpen, Keyboard, PencilLine, Play, RotateCcw, Square } from 'lucide-react'
 import { scriptRunner } from '@/engine'
 import { EngineStatus } from '@/features/shared/EngineStatus'
 import { SaveStatus } from '@/features/shared/SaveStatus'
@@ -12,7 +12,6 @@ import { CodeEditor } from '@/ui/CodeEditor'
 import { Menu } from '@/ui/Menu'
 import { SplitPane } from '@/ui/SplitPane'
 import { useToast } from '@/ui/Toast'
-import { examples } from './examples'
 import { FileTabs } from './FileTabs'
 import { ResultsPane, type Ending, type ResultsTab } from './ResultsPane'
 import { useProgram } from './useProgram'
@@ -77,8 +76,6 @@ export function PythonWorkspace() {
                   { label: 'Open .py file', icon: FolderOpen, onSelect: () => pickFile('.py,text/x-python', create) },
                   { label: 'Rename', icon: PencilLine, onSelect: () => setRenaming(true) },
                   { label: 'Download', icon: Download, onSelect: () => download(active.split('/').at(-1)!, code, 'text/plain') },
-                  '-',
-                  ...examples.map((e) => ({ label: e.label, icon: FileCode, onSelect: () => create(e.file, e.code) })),
                   '-',
                   { label: 'Restart Python', icon: RotateCcw, onSelect: restart },
                   { label: 'Keyboard shortcuts', icon: Keyboard, onSelect: openShortcuts },
