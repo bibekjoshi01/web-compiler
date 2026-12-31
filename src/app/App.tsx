@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Moon, Sun } from 'lucide-react'
+import { Libraries } from '@/features/shared/Libraries'
 import { openShortcuts, Shortcuts } from '@/features/shared/Shortcuts'
 import { workspaces } from './workspaces'
 
@@ -9,14 +10,7 @@ export function App() {
   const [active, setActive] = useState(fromHash)
   const [theme, setTheme] = useState(document.documentElement.dataset.theme ?? 'light')
 
-  const [help, setHelp] = useState(false)
-
   useEffect(() => workspaces.find((w) => w.id === active)?.warm(), [active])
-  useEffect(() => {
-    const show = () => setHelp(true)
-    window.addEventListener('tabflux:shortcuts', show)
-    return () => window.removeEventListener('tabflux:shortcuts', show)
-  }, [])
   useEffect(() => {
     const sync = () => setActive(fromHash())
     window.addEventListener('hashchange', sync)
@@ -50,7 +44,8 @@ export function App() {
         {/* All stay mounted so switching never loses output or a running program. */}
         {workspaces.map(({ id, View }) => <div key={id} className="view" hidden={id !== active}><View /></div>)}
       </main>
-      <Shortcuts open={help} onClose={() => setHelp(false)} />
+      <Shortcuts />
+      <Libraries />
     </div>
   )
 }

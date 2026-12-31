@@ -1,6 +1,9 @@
-import { useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
 import { modKey } from '@/lib/platform'
+import { Dialog } from '@/ui/Dialog'
+import { useOpenEvent } from './useOpenEvent'
+
+const EVENT = 'tabflux:shortcuts'
+export const openShortcuts = () => window.dispatchEvent(new Event(EVENT))
 
 const groups: [string, [string, string][]][] = [
   ['Run', [
@@ -30,29 +33,18 @@ const groups: [string, [string, string][]][] = [
   ]],
 ]
 
-export function Shortcuts({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (open) dialog.current?.showModal()
-    else dialog.current?.close()
-  }, [open])
+export function Shortcuts() {
+  const [open, close] = useOpenEvent(EVENT)
   return (
-    <dialog ref={dialog} className="dialog" aria-labelledby="shortcuts-title" onClose={onClose}
-      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
-      <div className="dialog-body">
-        <header><h2 id="shortcuts-title">Keyboard shortcuts</h2>
-          <button className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button></header>
-        {groups.map(([title, rows]) => (
-          <section key={title}>
-            <h3>{title}</h3>
-            <dl>{rows.map(([keys, text]) => (
-              <div key={keys}><dt>{text}</dt><dd>{keys.split(' ').map((k, i) => <kbd key={i}>{k}</kbd>)}</dd></div>
-            ))}</dl>
-          </section>
-        ))}
-      </div>
-    </dialog>
+    <Dialog title="Keyboard shortcuts" open={open} onClose={close}>
+      {groups.map(([title, rows]) => (
+        <section key={title}>
+          <h3>{title}</h3>
+          <dl>{rows.map(([keys, text]) => (
+            <div key={keys}><dt>{text}</dt><dd>{keys.split(' ').map((k, i) => <kbd key={i}>{k}</kbd>)}</dd></div>
+          ))}</dl>
+        </section>
+      ))}
+    </Dialog>
   )
 }
-
-export const openShortcuts = () => window.dispatchEvent(new Event('tabflux:shortcuts'))

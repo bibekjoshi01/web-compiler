@@ -44,6 +44,9 @@ export interface RunResult {
   ms?: number
 }
 
+/** An external library that programs can import. */
+export interface Library { name: string; version: string }
+
 export type EngineState = 'idle' | 'loading' | 'ready' | 'failed'
 
 export interface Runner {

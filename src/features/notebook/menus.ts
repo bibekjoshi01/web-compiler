@@ -1,3 +1,4 @@
+import { openLibraries } from '@/features/shared/Libraries'
 import { openShortcuts } from '@/features/shared/Shortcuts'
 import { download, pickFile } from '@/lib/files'
 import { modKey } from '@/lib/platform'
@@ -64,6 +65,7 @@ export function notebookMenus({ notebook, runner, actions, replace, rename, show
       { label: 'Restart and run all', disabled: running, onSelect: () => runner.restart(true) },
     ] },
     { label: 'Help', items: [
+      { label: 'Available libraries', onSelect: openLibraries },
       { label: 'Keyboard shortcuts', onSelect: openShortcuts },
     ] },
   ]
