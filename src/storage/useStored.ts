@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { getSaveState, loaded, save, subscribeSaveState } from './db'
-
-export type { SaveState } from './db'
+import { getSaveState, loaded, save, subscribeSaveState } from './store'
 
 /** State that survives a reload. */
 export function useStored<T>(key: string, initial: T) {

@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { useStored } from '../lib/storage'
+import { useStored } from '@/storage/useStored'
 
 const clamp = (n: number) => Math.min(80, Math.max(20, n))
 

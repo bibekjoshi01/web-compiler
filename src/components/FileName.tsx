@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Check, CloudAlert } from 'lucide-react'
-import { useSaveState } from '../lib/storage'
+import { useSaveState } from '@/storage/useStored'
 
 interface Props {
   name: string

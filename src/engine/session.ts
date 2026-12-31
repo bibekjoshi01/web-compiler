@@ -1,4 +1,4 @@
-import { projectFiles } from '../lib/projectFiles'
+import { projectFiles } from '@/storage/projectFiles'
 import {
   ACKED, CONTROL_SLOTS, INPUT_BYTES, INPUT_EOF, INPUT_LENGTH, INPUT_READY, INPUT_STATE, INTERRUPT, WAKE,
   type FromWorker, type ToWorker,

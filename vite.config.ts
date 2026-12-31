@@ -45,6 +45,7 @@ const headers = {
 
 export default defineConfig({
   plugins: [react(), pyodide()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es' },
   server: { headers },
   preview: { headers },

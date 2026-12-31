@@ -2,8 +2,9 @@
 import type { PyodideInterface } from 'pyodide'
 import {
   ACKED, INPUT_EOF, INPUT_LENGTH, INPUT_STATE, INPUT_WAITING, INTERRUPT, WAKE, CONTROL_SLOTS,
-  type FileChange, type FromWorker, type ToWorker,
+  type FromWorker, type ToWorker,
 } from './protocol'
+import type { FileChange } from '@/storage/projectFiles'
 import type { RunResult } from './runner'
 import harnessSource from './tabflux.py?raw'
 

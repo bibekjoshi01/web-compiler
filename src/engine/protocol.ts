@@ -1,3 +1,4 @@
+import type { FileChange } from '@/storage/projectFiles'
 import type { Output, RunResult } from './runner'
 
 /** Slots in the shared Int32Array that both sides can touch while Python is busy. */
@@ -13,9 +14,6 @@ export const INPUT_READY = 1
 export const INPUT_EOF = 2
 
 export const INPUT_BYTES = 256 * 1024
-
-/** `data` is null for a folder. */
-export interface FileChange { path: string; data: Uint8Array | null; removed?: boolean }
 
 export type ToWorker =
   | { type: 'start'; base: string; shared: SharedArrayBuffer; packages: string[] }

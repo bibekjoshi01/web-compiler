@@ -29,7 +29,7 @@ function desktop(code, input) {
 async function browserRun(page, code, input) {
   return page.evaluate(async ([code, input]) => {
     const { scriptRunner } = await import('/src/engine/index.ts')
-    const { projectFiles } = await import('/src/lib/projectFiles.ts')
+    const { projectFiles } = await import('/src/storage/projectFiles.ts')
     projectFiles.write('main.py', code)
     const answers = input === null ? [] : input.replace(/\n$/, '').split('\n')
     const out = { stdout: '', stderr: '' }

@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import type { FileChange } from '../engine/protocol'
-import { loaded, save } from './db'
+import { loaded, save } from './store'
+
+/** `data` is null for a folder. */
+export interface FileChange { path: string; data: Uint8Array | null; removed?: boolean }
 
 interface Entry {
   /** Text while it is being edited, bytes when written by Python, null for a folder. */
