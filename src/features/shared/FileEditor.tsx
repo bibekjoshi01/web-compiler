@@ -11,7 +11,6 @@ export function FileEditor({ path, onClose }: { path: string; onClose: () => voi
         <CodeEditor fill autoFocus value={text ?? ''} label={`Text in ${path}`} language={path.endsWith('.py') ? 'python' : 'text'}
           onChange={(next) => projectFiles.write(path, next)} />
       </div>
-      <p className="dialog-note">Saved as you type.</p>
     </Dialog>
   )
 }

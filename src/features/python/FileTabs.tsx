@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { FileText, Plus, X } from 'lucide-react'
 import pythonIcon from '@/assets/python.svg'
+import { useUnsaved } from '@/storage/useStored'
 import { FileName } from '@/ui/FileName'
 import { useToast } from '@/ui/Toast'
+import { UnsavedDot } from '@/ui/UnsavedDot'
 import type { Tabs } from './useTabs'
 
 const extensionOf = (path: string) => path.match(/\.[^./]+$/)?.[0] ?? ''
@@ -34,12 +36,21 @@ export function FileTabs({ tabs, renaming, onRenaming }: Props) {
           {path === active
             ? <FileName name={path} extension={extensionOf(path)} editing={renaming} onEditing={onRenaming} onRename={rename} />
             : <button className="file-switch" onClick={() => { onRenaming(false); tabs.show(path) }}>{path}</button>}
-          {open.length > 1 && (
-            <button className="file-close" aria-label={`Close ${path}`} title="Close (the file is kept in Files)" onClick={() => tabs.close(path)}><X size={13} /></button>
-          )}
+          <TabEnd path={path} onClose={open.length > 1 ? () => tabs.close(path) : undefined} />
         </div>
       ))}
       <button className="icon-btn" aria-label="New file" title="New file" onClick={() => { tabs.create('untitled.py', ''); onRenaming(true) }}><Plus size={16} /></button>
     </div>
+  )
+}
+
+/** The unsaved dot, which gives way to the close button when pointed at. */
+function TabEnd({ path, onClose }: { path: string; onClose?: () => void }) {
+  const unsaved = useUnsaved('files', path)
+  return (
+    <span className="file-end">
+      <UnsavedDot on={unsaved} />
+      {onClose && <button className="file-close" aria-label={`Close ${path}`} title="Close (the file is kept in Files)" onClick={onClose}><X size={13} /></button>}
+    </span>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Download, FolderOpen, PencilLine, Play, RotateCcw, Square } from 'lucide-react'
 import { scriptRunner } from '@/engine'
 import { EngineStatus } from '@/features/shared/EngineStatus'
-import { SaveStatus } from '@/features/shared/SaveStatus'
+import { SaveWarning } from '@/features/shared/SaveWarning'
 import { download, pickFile } from '@/lib/files'
 import { modKey } from '@/lib/platform'
 import { projectFiles, useFileText } from '@/storage/projectFiles'
@@ -70,7 +70,7 @@ export function PythonWorkspace() {
             <header className="bar">
               <FileTabs tabs={tabs} renaming={renaming} onRenaming={setRenaming} />
               <div className="bar-actions">
-                <SaveStatus />
+                <SaveWarning />
                 <Menu label="File options" items={[
                   { label: 'Open .py file', icon: FolderOpen, onSelect: () => pickFile('.py,text/x-python', create) },
                   { label: 'Rename', icon: PencilLine, onSelect: () => setRenaming(true) },

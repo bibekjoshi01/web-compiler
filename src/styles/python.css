@@ -30,6 +30,11 @@
 .file-switch { padding: 2px 6px; font-weight: 500; white-space: nowrap; }
 .file-switch:hover { color: var(--ink); }
 .file-close { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 4px; color: var(--muted); }
+.file-end { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; }
+.file-end > * { grid-area: 1 / 1; }
+.unsaved[data-on] + .file-close:not(:hover, :focus-visible) { opacity: 0; }
+.file-tab:hover .unsaved[data-on]:not(:last-child) { opacity: 0; }
+.file-tab:hover .unsaved[data-on] + .file-close { opacity: 1; }
 .file-close:hover { background: var(--hover); color: var(--ink); }
 .file-tabs > .icon-btn { flex: none; margin-left: 4px; width: 28px; height: 28px; }
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { getSaveState, loaded, save, subscribeSaveState } from './store'
+import type { StoreName } from './backend'
+import { isUnsaved, loaded, save, saveFailed, subscribe } from './store'
 
-/** State that survives a reload. Use `quiet` for layout, which is not work and should not show as "Saving…". */
+/** State that survives a reload. Use `quiet` for layout and settings, which are not the learner's work. */
 export function useStored<T>(key: string, initial: T, { quiet = false } = {}) {
   const [value, setValue] = useState<T>(() => (loaded.state.has(key) ? (loaded.state.get(key) as T) : initial))
   const last = useRef(value)
@@ -13,4 +14,5 @@ export function useStored<T>(key: string, initial: T, { quiet = false } = {}) {
   return [value, setValue] as const
 }
 
-export const useSaveState = () => useSyncExternalStore(subscribeSaveState, getSaveState)
+export const useUnsaved = (store: StoreName, key: string) => useSyncExternalStore(subscribe, () => isUnsaved(store, key))
+export const useSaveFailed = () => useSyncExternalStore(subscribe, saveFailed)

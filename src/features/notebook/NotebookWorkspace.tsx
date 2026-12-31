@@ -4,11 +4,13 @@ import jupyterIcon from '@/assets/jupyter.svg'
 import { notebookRunner } from '@/engine'
 import { EngineStatus } from '@/features/shared/EngineStatus'
 import { FilesPanel } from '@/features/shared/FilesPanel'
-import { SaveStatus } from '@/features/shared/SaveStatus'
+import { SaveWarning } from '@/features/shared/SaveWarning'
 import { useStableActions } from '@/lib/useStableActions'
+import { useUnsaved } from '@/storage/useStored'
 import { FileName } from '@/ui/FileName'
 import { MenuBar } from '@/ui/Menu'
 import { useToast } from '@/ui/Toast'
+import { UnsavedDot } from '@/ui/UnsavedDot'
 import { AddCell } from './AddCell'
 import { CellView, type CellActions } from './CellView'
 import type { Notebook } from './ipynb'
@@ -21,6 +23,7 @@ export function NotebookWorkspace() {
   const notebook = useNotebook()
   const runner = useCellRunner(notebook)
   const [renaming, setRenaming] = useState(false)
+  const unsaved = useUnsaved('state', 'notebook')
   const [showFiles, setShowFiles] = useState(false)
   const toast = useToast()
   const { book, addAt } = notebook
@@ -68,7 +71,8 @@ export function NotebookWorkspace() {
         <div>
           <div className="nb-title">
             <FileName name={book.name} extension=".ipynb" editing={renaming} onEditing={setRenaming} onRename={notebook.rename} />
-            <SaveStatus />
+            <UnsavedDot on={unsaved} />
+            <SaveWarning />
           </div>
           <MenuBar menus={menus} />
         </div>
