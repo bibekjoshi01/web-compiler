@@ -7,9 +7,11 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node tests/programs.test.mjs && node tests/limits.test.mjs && node tests/notebook.test.mjs && node tests/ui.test.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-markdown": "^6.5.3",
     "@codemirror/lang-python": "^6.2.1",
     "@codemirror/language": "^6.13.1",
@@ -22,6 +24,7 @@
     "dompurify": "^3.5.2",
     "lucide-react": "^1.97.0",
     "marked": "^18.4.5",
+    "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -29,6 +32,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
   }

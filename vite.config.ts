@@ -1,4 +1,51 @@
-import { defineConfig } from 'vite'
+import { createReadStream, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({ plugins: [react()] })
+const runtime = {
+  'pyodide.mjs': 'text/javascript',
+  'pyodide.asm.mjs': 'text/javascript',
+  'pyodide.asm.wasm': 'application/wasm',
+  'python_stdlib.zip': 'application/zip',
+  'pyodide-lock.json': 'application/json',
+}
+const { version } = JSON.parse(readFileSync(new URL('./node_modules/pyodide/package.json', import.meta.url), 'utf8')) as { version: string }
+const folder = `pyodide/${version}` // Versioned, so browsers can cache it for good.
+const source = (name: string) => fileURLToPath(new URL(`./node_modules/pyodide/${name}`, import.meta.url))
+
+/** Serves the Python runtime from our own site at /pyodide/<version>/. */
+const pyodide = (): Plugin => ({
+  name: 'pyodide-runtime',
+  config: () => ({ define: { __PYODIDE_PATH__: JSON.stringify(`${folder}/`) } }),
+  configureServer(server) {
+    // Vite leaves `server.headers` off "not modified" replies, and Safari then blocks the worker.
+    server.middlewares.use((_req, res, next) => {
+      for (const [name, value] of Object.entries(headers)) res.setHeader(name, value)
+      next()
+    })
+    server.middlewares.use(`/${folder}/`, (req, res, next) => {
+      const name = (req.url ?? '').slice(1).split('?')[0] as keyof typeof runtime
+      if (!Object.hasOwn(runtime, name)) return next()
+      res.setHeader('Content-Type', runtime[name])
+      createReadStream(source(name)).pipe(res)
+    })
+  },
+  generateBundle() {
+    for (const name of Object.keys(runtime)) this.emitFile({ type: 'asset', fileName: `${folder}/${name}`, source: readFileSync(source(name)) })
+  },
+})
+
+// input() and Stop need SharedArrayBuffer, which browsers only allow with these headers.
+// Production hosts must send them too: see public/_headers.
+const headers = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'require-corp',
+}
+
+export default defineConfig({
+  plugins: [react(), pyodide()],
+  worker: { format: 'es' },
+  server: { headers },
+  preview: { headers },
+})
