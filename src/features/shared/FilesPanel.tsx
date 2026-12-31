@@ -6,6 +6,7 @@ import { treeRows } from '@/lib/fileTree'
 import { projectFiles, useFileList, useFolderList } from '@/storage/projectFiles'
 import { useStored } from '@/storage/useStored'
 import { useToast } from '@/ui/Toast'
+import { BackupMenu } from './BackupMenu'
 import { FileEditor } from './FileEditor'
 import { FileRow, indent } from './FileRow'
 import { NameInput } from './NameInput'
@@ -116,6 +117,7 @@ export function FilesPanel({ onOpen, onClose, active }: Props) {
         <button className="icon-btn" aria-label="New file" title="New file" onClick={() => startAdding('file')}><FilePlus size={16} /></button>
         <button className="icon-btn" aria-label="New folder" title="New folder" onClick={() => startAdding('folder')}><FolderPlus size={16} /></button>
         <button className="icon-btn" aria-label="Upload files" title="Upload files" onClick={() => pickFiles('', upload)}><Upload size={16} /></button>
+        <BackupMenu />
         {onClose && <button className="icon-btn" aria-label="Close files" title="Close" onClick={onClose}><X size={17} /></button>}
       </div>
       <ul>

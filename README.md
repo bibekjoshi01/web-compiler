@@ -5,6 +5,7 @@ Learn Python in the browser, with scripts and Jupyter notebooks. Nothing to inst
 - **Python:** editor, file tabs, output, `input()`, a shell and project files in folders.
 - **Notebook:** code and text cells, tables, charts and `%pip install`. Keep as many as you like; each is an ordinary `.ipynb` file.
 - **Offline:** after the first visit it opens without internet, including libraries already used.
+- **Backup:** download all files as a zip, and restore them on any computer.
 - **No server:** Python runs in a Web Worker ([Pyodide](https://pyodide.org)), and work is saved in the browser.
 
 Built with React, TypeScript, Vite and CodeMirror.

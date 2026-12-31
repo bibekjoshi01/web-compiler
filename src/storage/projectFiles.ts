@@ -17,6 +17,7 @@ interface Entry {
 export interface FileInfo { path: string; size: number }
 /** Something deleted, kept so that it can be put back. */
 export type Removed = [path: string, data: Data][]
+export type Change = [path: string, data: Data | undefined]
 
 const encoder = new TextEncoder()
 const bytesOf = (data: string | Uint8Array) => (typeof data === 'string' ? encoder.encode(data) : data)
@@ -130,6 +131,27 @@ class ProjectFiles {
       this.set(path, data)
     }
     this.changed()
+  }
+  /** Changes several files at once. `undefined` deletes. Returns the changes that undo it. */
+  apply(changes: Change[]): Change[] {
+    const undo: Change[] = []
+    const change = (path: string, data: Data | undefined) => {
+      undo.unshift([path, this.entries.get(path)?.data])
+      if (data === undefined) this.drop(path)
+      else this.set(path, data)
+    }
+    for (const [path, data] of changes) {
+      if (data === undefined) {
+        if (this.under(path).length < 2) change(path, data) // Keep a folder that has gained a file.
+        continue
+      }
+      const missing: string[] = []
+      for (let folder = folderOf(path); folder && !this.has(folder); folder = folderOf(folder)) missing.unshift(folder)
+      missing.forEach((folder) => change(folder, null))
+      change(path, data)
+    }
+    this.changed()
+    return undo
   }
   /** Renames or moves a file or folder. Returns false if that is not possible. */
   move(from: string, to: string) {

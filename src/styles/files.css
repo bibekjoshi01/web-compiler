@@ -19,6 +19,8 @@ button.files-name:focus-visible { outline-offset: -2px; }
 .files-new { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding-right: 8px; }
 .files-input { flex: 1; min-width: 0; height: 24px; padding: 0 4px; border: 1px solid var(--accent); border-radius: 3px; outline: none; background: var(--surface); }
 .files-note { margin: 12px 16px; font-size: 13px; color: var(--muted); text-align: center; }
+.backup-files { margin: 0; padding: 0 0 0 18px; font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .file-editor { height: min(60dvh, 520px); margin-top: 10px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
 
 /* With a mouse, a row's buttons take the place of its size while it is pointed at. */

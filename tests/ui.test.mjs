@@ -314,8 +314,8 @@ scenario('old notebook', {}, async (p) => {
       t.oncomplete = done
     }
   }))
+  await p.goto('about:blank') // Load the app afresh, not just its #notebook address.
   await p.goto(`${url}#notebook`)
-  await p.reload()
   await p.locator('.cell-output', { hasText: 'old work' }).waitFor()
   check('the old notebook became a file', await p.locator('.nb-title .file-name').innerText() === 'my work.ipynb' && (await p.locator('.cell-count').innerText()) === '[3]')
   await tick(p, 900)
@@ -374,6 +374,63 @@ scenario('folders', {}, async (p, shot) => {
   await p.reload()
   await tab(p, 'Files')
   check('folders survive a reload', (await names()).includes('scripts') && (await names()).includes('helper.py'), await names())
+})
+scenario('backup', {}, async (p, shot) => {
+  const names = (page) => page.locator('.files .files-name').allInnerTexts()
+  const start = async (page) => {
+    await page.goto(url)
+    await page.locator('.cm-content').first().waitFor()
+    await tab(page, 'Files')
+  }
+  const restore = async (page, file) => {
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), menu(page, 'Backup', 'Restore Backup')])
+    await chooser.setFiles(file)
+  }
+  const saved = (page, path) => page.evaluate((path) => new Promise((done) => {
+    const opening = indexedDB.open('tabflux', 1)
+    opening.onsuccess = () => { opening.result.transaction('files').objectStore('files').get(path).onsuccess = (e) => done(e.target.result === undefined ? null : typeof e.target.result === 'string' ? e.target.result : [...(e.target.result ?? [])].join()) }
+  }), path)
+
+  await start(p)
+  await type(p, 'import os\nos.makedirs("data/empty")\nopen("data/raw.bin", "wb").write(bytes(range(256)))\nopen("data/नमस्ते.txt", "w").write("hi")')
+  await run(p)
+  await ended(p, 'ok')
+  await tab(p, 'Files')
+  const before = await names(p)
+  const [file] = await Promise.all([p.waitForEvent('download'), menu(p, 'Backup', 'Download Backup')])
+  check('the backup is a dated zip', /^tabflux-\d{4}-\d\d-\d\d\.zip$/.test(file.suggestedFilename()), file.suggestedFilename())
+  const zip = await file.path()
+
+  await restore(p, { name: 'same.zip', mimeType: 'application/zip', buffer: readFileSync(zip) })
+  await p.getByText('You already have everything').waitFor()
+  await restore(p, { name: 'photo.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') })
+  await p.getByText('photo.zip is not a zip file, or it is damaged.').waitFor()
+  check('a file that is not a zip is refused', true)
+
+  // Another computer, which has its own main.py.
+  const other = await (await p.context().browser().newContext()).newPage()
+  other.setDefaultTimeout(15_000)
+  await start(other)
+  await restore(other, { name: 'b.zip', mimeType: 'application/zip', buffer: readFileSync(zip) })
+  const dialog = other.getByRole('dialog', { name: 'Replace Files?' })
+  await dialog.waitFor()
+  check('asks before replacing', (await dialog.locator('li').allInnerTexts()).join() === 'main.py')
+  if (process.env.SHOTS) await other.screenshot({ path: `${process.env.SHOTS}/backup-ask.png` })
+  await dialog.getByRole('button', { name: 'Replace' }).click()
+  await other.getByText('Restored 3 files').waitFor()
+  check('everything is back', (await names(other)).join() === before.join(), await names(other))
+  check('and is shown in the editor', (await other.locator('.pane-code .cm-content').innerText()).includes('makedirs'))
+  await tick(other, 900)
+  check('bytes are exact', await saved(other, 'data/raw.bin') === Array.from({ length: 256 }, (_, i) => i).join())
+  await other.getByRole('button', { name: 'Undo', exact: true }).click()
+  check('restoring can be undone', (await names(other)).join() === 'main.py' && !(await other.locator('.pane-code .cm-content').innerText()).includes('makedirs'), await names(other))
+
+  await restore(other, { name: 'b.zip', mimeType: 'application/zip', buffer: readFileSync(zip) })
+  await dialog.getByRole('button', { name: 'Keep Both' }).click()
+  check('keep both', (await names(other)).includes('main2.py') && !(await other.locator('.pane-code .cm-content').innerText()).includes('makedirs'), await names(other))
+  await other.context().close()
+  await p.getByRole('button', { name: 'Backup', exact: true }).click()
+  await shot('backup-menu')
 })
 scenario('long names', {}, async (p, shot) => {
   await p.goto(url)
