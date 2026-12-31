@@ -1,4 +1,3 @@
-import { openLibraries } from '@/features/shared/Libraries'
 import { download, pickFile } from '@/lib/files'
 import { modKey } from '@/lib/platform'
 import type { MenuEntry } from '@/ui/Menu'
@@ -63,6 +62,5 @@ export function notebookMenus({ notebook, runner, actions, replace, rename, show
       { label: 'Restart session', onSelect: () => runner.restart(false) },
       { label: 'Restart and run all', disabled: running, onSelect: () => runner.restart(true) },
     ] },
-    { label: 'Help', items: [{ label: 'Available libraries', onSelect: openLibraries }] },
   ]
 }

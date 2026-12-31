@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Moon, Sun } from 'lucide-react'
-import { Libraries } from '@/features/shared/Libraries'
 import { openShortcuts, Shortcuts } from '@/features/shared/Shortcuts'
 import { workspaces } from './workspaces'
 
@@ -45,7 +44,6 @@ export function App() {
         {workspaces.map(({ id, View }) => <div key={id} className="view" hidden={id !== active}><View /></div>)}
       </main>
       <Shortcuts />
-      <Libraries />
     </div>
   )
 }
