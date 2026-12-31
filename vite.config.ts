@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
@@ -37,6 +38,22 @@ const pyodide = (): Plugin => ({
   },
 })
 
+/** Publishes src/app/serviceWorker.js as /sw.js, with the list of files to keep for offline use. */
+const offline = (): Plugin => ({
+  name: 'offline',
+  apply: 'build',
+  generateBundle: {
+    order: 'post',
+    handler(_options, bundle) {
+      const files = ['./', 'favicon.svg', ...Object.keys(bundle).filter((name) => /^(assets|pyodide)\//.test(name)).sort()]
+      const values = { VERSION: createHash('sha256').update(files.join()).digest('hex').slice(0, 12), FILES: files, PYODIDE: version }
+      let code = readFileSync(new URL('./src/app/serviceWorker.js', import.meta.url), 'utf8')
+      for (const [name, value] of Object.entries(values)) code = code.replace(`__${name}__`, JSON.stringify(value))
+      this.emitFile({ type: 'asset', fileName: 'sw.js', source: code })
+    },
+  },
+})
+
 // input() and Stop need SharedArrayBuffer, which browsers only allow with these headers.
 // Production hosts must send them too: see public/_headers.
 const headers = {
@@ -46,7 +63,7 @@ const headers = {
 
 export default defineConfig(({ mode }) => ({
   // Browsers only run Python on https pages, or on localhost. `npm run share` makes its own certificate.
-  plugins: [react(), pyodide(), mode === 'share' && basicSsl()],
+  plugins: [react(), pyodide(), offline(), mode === 'share' && basicSsl()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   worker: { format: 'es' },
   server: { headers },

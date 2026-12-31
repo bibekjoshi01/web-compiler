@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "share": "npm run build && vite preview --mode share --host --port 4443 --strictPort",
-    "test": "node tests/programs.test.mjs && node tests/limits.test.mjs && node tests/notebook.test.mjs && node tests/ui.test.mjs"
+    "test": "node tests/programs.test.mjs && node tests/limits.test.mjs && node tests/notebook.test.mjs && node tests/ui.test.mjs && node tests/offline.test.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
