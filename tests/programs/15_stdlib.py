@@ -1,0 +1,20 @@
+import bisect, calendar, decimal, fractions, hashlib, heapq, itertools, logging, math, operator, random, re, statistics, string, sys, textwrap, time, uuid, base64
+from datetime import date, datetime, timedelta, timezone
+random.seed(7); print(random.randint(1, 100), random.choice("abc"), random.sample(range(50), 4), round(random.random(), 6))
+l = list(range(6)); random.shuffle(l); print(l)
+d = date(2024, 2, 29); print(d + timedelta(days=365), d.strftime("%A %d %B %Y"), d.isocalendar(), (date(2025, 1, 1) - d).days)
+print(datetime.strptime("2024-05-06 07:08", "%Y-%m-%d %H:%M"), datetime(2024, 1, 1, tzinfo=timezone.utc).isoformat(), calendar.isleap(2024))
+print(calendar.month(2024, 2))
+print(re.findall(r"(\w+)@(\w+)\.com", "a@b.com, cc@dd.com"), re.sub(r"\d+", lambda m: str(int(m[0]) * 2), "a1b22"), re.split(r"[,;]\s*", "a, b;c"), re.match(r"(?P<y>\d{4})", "2024x").groupdict())
+print(math.sqrt(2), math.factorial(20), math.gcd(12, 18), math.comb(5, 2), math.inf, math.isclose(.1 + .2, .3), math.floor(-1.5))
+print(statistics.mean([1, 2, 3, 4]), statistics.median([3, 1, 2]), statistics.stdev([1, 2, 3, 4]), statistics.mode("aab"))
+print(decimal.Decimal("0.1") + decimal.Decimal("0.2"), fractions.Fraction(1, 3) + fractions.Fraction(1, 6))
+print(list(itertools.permutations("abc", 2))[:3], list(itertools.combinations(range(4), 2)), list(itertools.accumulate([1, 2, 3])), [(k, len(list(g))) for k, g in itertools.groupby("aabbb")], list(itertools.product([0, 1], repeat=2)), list(itertools.islice(itertools.count(5, 5), 3)))
+h = [5, 1, 4]; heapq.heapify(h); heapq.heappush(h, 0); print(heapq.heappop(h), heapq.nlargest(2, h), bisect.bisect([1, 3, 5], 3))
+print(hashlib.sha256(b"abc").hexdigest()[:16], hashlib.md5(b"abc").hexdigest(), base64.b64encode(b"hello").decode())
+print(textwrap.fill("The quick brown fox jumps over the lazy dog", 20), string.ascii_lowercase[:5], sorted([{"a": 2}, {"a": 1}], key=operator.itemgetter("a")))
+logging.basicConfig(level=logging.INFO, format="%(levelname)s:%(message)s", stream=sys.stdout); logging.info("info"); logging.debug("hidden"); logging.warning("warn %s", 1)
+s = time.perf_counter(); time.sleep(0.05); print(0.04 < time.perf_counter() - s < 0.5)
+print(uuid.uuid5(uuid.NAMESPACE_DNS, "x.com"), sys.version_info[:2], sys.argv, sys.maxsize > 2 ** 30, __name__)
+def greet(n: int) -> str: return "x" * n
+print(greet.__annotations__, eval("1+2"), callable(greet), id(greet) == id(greet))

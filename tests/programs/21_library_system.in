@@ -1,0 +1,11 @@
+borrow Asha 2
+borrow Asha 1
+borrow Ravi 2
+borrow Bob 1
+borrow
+report
+return Asha 2
+
+report
+borrow Ravi 1
+quit
