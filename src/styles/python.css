@@ -28,6 +28,8 @@
 .file-tab:only-of-type { border-right: 0; }
 .file-tab > img, .file-tab > svg { flex: none; }
 .file-switch { padding: 2px 6px; font-weight: 500; white-space: nowrap; }
+/* Long names end in …, with the full name on hover. */
+.file-tab :is(.file-switch, .file-name button) { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; }
 .file-switch:hover { color: var(--ink); }
 .file-close { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border-radius: 4px; color: var(--muted); }
 .file-end { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; }

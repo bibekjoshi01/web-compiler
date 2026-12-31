@@ -35,7 +35,7 @@ export function FileTabs({ tabs, renaming, onRenaming }: Props) {
           {path.endsWith('.py') ? <img src={pythonIcon} alt="" width="16" height="16" /> : <FileText size={15} />}
           {path === active
             ? <FileName name={path} extension={extensionOf(path)} editing={renaming} onEditing={onRenaming} onRename={rename} />
-            : <button className="file-switch" onClick={() => { onRenaming(false); tabs.show(path) }}>{path}</button>}
+            : <button className="file-switch" title={path} onClick={() => { onRenaming(false); tabs.show(path) }}>{path}</button>}
           <TabEnd path={path} onClose={open.length > 1 ? () => tabs.close(path) : undefined} />
         </div>
       ))}

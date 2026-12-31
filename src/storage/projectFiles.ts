@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { shortName } from '@/lib/fileNames'
 import { loaded, save } from './store'
 
 /** `data` is null for a folder. */
@@ -76,12 +77,10 @@ class ProjectFiles {
     this.set(to, entry.data)
     this.changed()
   }
-  /** `name`, or `name2`, `name3`… if it is taken. */
+  /** `name`, or `name2`, `name3`… if it is taken. Long names are cut. */
   freeName(name: string) {
-    const dot = name.lastIndexOf('.')
-    const [stem, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, '']
     for (let n = 1; ; n++) {
-      const candidate = n === 1 ? name : `${stem}${n}${extension}`
+      const candidate = shortName(name, n === 1 ? '' : String(n))
       if (!this.has(candidate)) return candidate
     }
   }

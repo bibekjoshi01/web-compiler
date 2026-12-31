@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { MAX_NAME } from '@/lib/fileNames'
 
 interface Props {
   name: string
@@ -8,14 +9,16 @@ interface Props {
   onRename: (name: string) => void
 }
 
+const withoutEnd = (text: string, end: string) => (end && text.endsWith(end) ? text.slice(0, -end.length) : text)
+
 /** Click to rename. The extension is always kept. */
 export function FileName({ name, extension, editing, onEditing, onRename }: Props) {
   const cancelled = useRef(false)
   if (!editing)
-    return <h1 className="file-name"><button title="Rename" onClick={() => { cancelled.current = false; onEditing(true) }}>{name}</button></h1>
-  const stem = name.endsWith(extension) ? name.slice(0, -extension.length) : name
+    return <h1 className="file-name"><button title={`${name} (click to rename)`} onClick={() => { cancelled.current = false; onEditing(true) }}>{name}</button></h1>
+  const stem = withoutEnd(name, extension)
   return (
-    <input className="file-name-input" aria-label="File name" defaultValue={stem} autoFocus spellCheck={false}
+    <input className="file-name-input" aria-label="File name" maxLength={MAX_NAME - extension.length} defaultValue={stem} autoFocus spellCheck={false}
       onFocus={(e) => { cancelled.current = false; e.target.select() }}
       onKeyDown={(e) => {
         if (e.key === 'Escape') cancelled.current = true
@@ -23,7 +26,7 @@ export function FileName({ name, extension, editing, onEditing, onRename }: Prop
       }}
       onBlur={(e) => {
         let next = e.target.value.replace(/[\\/:*?"<>|]/g, '').trim()
-        if (next.endsWith(extension)) next = next.slice(0, -extension.length)
+        next = withoutEnd(next, extension)
         if (next && !cancelled.current) onRename(next + extension)
         onEditing(false)
       }} />

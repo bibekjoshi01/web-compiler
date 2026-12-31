@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import pythonIcon from "@/assets/python.svg";
+import { MAX_NAME, shortName } from "@/lib/fileNames";
 import { download, pickFiles } from "@/lib/files";
 import { projectFiles, useFileList } from "@/storage/projectFiles";
 import { useToast } from "@/ui/Toast";
@@ -40,7 +41,8 @@ export function FilesPanel({ onOpen, onClose, active }: Props) {
   const open = onOpen ?? setEditing;
 
   /** Returns false if the name is taken. */
-  const create = (name: string) => {
+  const create = (typed: string) => {
+    const name = shortName(typed);
     if (projectFiles.has(name)) {
       toast({ message: `There is already a file called ${name}.` });
       return false;
@@ -53,8 +55,15 @@ export function FilesPanel({ onOpen, onClose, active }: Props) {
   const add = async (picked: File[]) => {
     const tooBig = picked.filter((f) => f.size > MAX_UPLOAD);
     const good = picked.filter((f) => f.size <= MAX_UPLOAD);
-    for (const file of good)
-      projectFiles.write(file.name, new Uint8Array(await file.arrayBuffer()));
+    const names: string[] = [];
+    for (const file of good) {
+      const data = new Uint8Array(await file.arrayBuffer());
+      // A shortened name must not replace a different file.
+      const long = file.name.length > MAX_NAME;
+      const path = long ? projectFiles.freeName(file.name) : file.name;
+      projectFiles.write(path, data);
+      names.push(path);
+    }
     if (tooBig.length)
       toast({
         message: `${tooBig[0].name} is larger than 50 MB, so it was not added.`,
@@ -63,7 +72,9 @@ export function FilesPanel({ onOpen, onClose, active }: Props) {
       toast({
         message:
           good.length === 1
-            ? `Added ${good[0].name}`
+            ? names[0] === good[0].name
+              ? `Added ${names[0]}`
+              : `The name was too long, so it was added as ${names[0]}`
             : `Added ${good.length} files`,
       });
   };

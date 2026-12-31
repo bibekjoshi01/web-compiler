@@ -11,7 +11,7 @@
 .files-name { flex: 1; align-self: stretch; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 0 0 0 16px; text-align: left; }
 button.files-name:focus-visible { outline-offset: -2px; }
 :is(.files-name, .files-new) > :is(img, svg) { flex: none; color: var(--muted); }
-.files-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-name span { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .files-actions { display: flex; margin-right: 8px; }
 .files-new { display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 16px; }
 .files-new input { flex: 1; min-width: 0; height: 24px; padding: 0 4px; border: 1px solid var(--accent); border-radius: 3px; outline: none; background: var(--surface); }
