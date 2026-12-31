@@ -6,11 +6,12 @@
 .nb-title .file-name { font-size: 16px; }
 .nb-title .file-name-input { font-size: 16px; width: 240px; }
 .nb-toolbar { flex: none; display: flex; align-items: center; gap: 2px; height: 42px; padding: 0 16px 0 10px; background: var(--surface); border-block: 1px solid var(--line); }
-.nb-toolbar .engine { margin-left: auto; }
+.nb-header .engine { min-width: 0; margin-left: auto; }
+.nb-header .engine i { flex: none; }
+.nb-header .engine span { overflow: hidden; text-overflow: ellipsis; }
 .rule { width: 1px; height: 20px; margin: 0 6px; background: var(--line); }
 .nb-main { flex: 1; min-height: 0; display: flex; }
 .nb-toolbar [aria-pressed='true'] { background: var(--accent-soft); color: var(--accent-text); }
-.nb-toolbar .engine { margin-right: 10px; }
 .notebook { flex: 1; min-width: 0; overflow: auto; background: var(--surface); }
 .notebook-page { max-width: 1080px; margin: 0 auto; padding: 14px 28px 35vh 12px; }
 
@@ -79,7 +80,7 @@
   .nb-title .file-name-input { width: 150px; }
   .nb-header { padding-inline: 12px; }
   .nb-toolbar { padding-inline: 6px 12px; }
-  .nb-toolbar .engine span { display: none; }
+  .nb-header .engine span { display: none; }
   .notebook-page { padding: 14px 10px 35vh 4px; }
   .cell { grid-template-columns: 44px minmax(0, 1fr); }
   .cell-gutter { grid-template-columns: 1fr; justify-items: center; padding: 8px 2px 0 6px; }

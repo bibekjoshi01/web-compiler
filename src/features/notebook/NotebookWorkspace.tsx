@@ -72,20 +72,22 @@ export function NotebookWorkspace() {
           </div>
           <MenuBar menus={menus} />
         </div>
+        <EngineStatus runner={notebookRunner} busy={running} waiting={!!question} progress={runner.progress} />
       </header>
 
       <div className="nb-toolbar">
+        <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>
+        <span className="rule" />
         <button className="btn btn-quiet" title="Add code below the selected cell" onClick={() => notebook.insert(addAt, 'code')}><Plus size={16} />Code</button>
         <button className="btn btn-quiet" title="Add text below the selected cell" onClick={() => notebook.insert(addAt, 'markdown')}><Plus size={16} />Text</button>
         <span className="rule" />
         {running
           ? <button className="btn btn-quiet btn-quiet-stop" onClick={runner.stop}><Square size={13} fill="currentColor" />Stop</button>
           : <button className="btn btn-quiet" onClick={() => runner.runFrom(0)}><Play size={14} fill="currentColor" />Run all</button>}
-        <EngineStatus runner={notebookRunner} busy={running} waiting={!!question} progress={runner.progress} />
-        <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>
       </div>
 
       <div className="nb-main">
+        {showFiles && <aside className="files-side" aria-label="Files"><FilesPanel onClose={() => setShowFiles(false)} /></aside>}
         <div className="notebook" ref={notebook.listRef} onKeyDown={onKeyDown}>
           <div className="notebook-page">
             {book.cells.map((cell, i) => (
@@ -105,7 +107,6 @@ export function NotebookWorkspace() {
             <AddCell end onAdd={(type) => notebook.insert(book.cells.length, type)} />
           </div>
         </div>
-        {showFiles && <aside className="files-side" aria-label="Files"><FilesPanel onClose={() => setShowFiles(false)} /></aside>}
       </div>
     </div>
   )

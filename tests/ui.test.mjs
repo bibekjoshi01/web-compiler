@@ -342,6 +342,7 @@ scenario('phone', { viewport: { width: 390, height: 780 }, hasTouch: true, isMob
   await tick(p, 300)
   await p.getByRole('button', { name: 'Files', exact: true }).click()
   await shot('m-notebook')
+  check('files open on the left', await p.locator('.files-side').evaluate((e) => e.getBoundingClientRect().left === e.parentElement.getBoundingClientRect().left))
   check('no sideways scrolling', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
 
