@@ -36,7 +36,7 @@ const groups: [string, [string, string][]][] = [
 export function Shortcuts() {
   const [open, close] = useOpenEvent(EVENT)
   return (
-    <Dialog title="Keyboard shortcuts" open={open} onClose={close}>
+    <Dialog title="Keyboard Shortcuts" open={open} onClose={close}>
       {groups.map(([title, rows]) => (
         <section key={title}>
           <h3>{title}</h3>
