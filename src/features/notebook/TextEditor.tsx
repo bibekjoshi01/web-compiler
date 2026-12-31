@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Bold, Code, Heading, Italic, Link, List, ListOrdered } from 'lucide-react'
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror'
-import { CodeEditor } from '../components/CodeEditor'
+import { CodeEditor } from '@/ui/CodeEditor'
 
 const tools = [
   { label: 'Heading', icon: Heading, line: '## ' },

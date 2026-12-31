@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react'
-import jupyterIcon from './assets/jupyter.svg'
-import pythonIcon from './assets/python.svg'
-import { notebookRunner, scriptRunner } from './engine'
-import { NotebookWorkspace } from './notebook/NotebookWorkspace'
-import { PythonWorkspace } from './python/PythonWorkspace'
+import jupyterIcon from '@/assets/jupyter.svg'
+import pythonIcon from '@/assets/python.svg'
+import { notebookRunner, scriptRunner } from '@/engine'
+import { NotebookWorkspace } from '@/features/notebook/NotebookWorkspace'
+import { PythonWorkspace } from '@/features/python/PythonWorkspace'
 
 export interface Workspace {
   id: string

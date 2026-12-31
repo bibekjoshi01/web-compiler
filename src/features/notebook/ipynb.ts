@@ -19,6 +19,8 @@ export const newCell = (type: Cell['type'], source = '', outputs: Output[] = [],
   id: Math.random().toString(36).slice(2, 10), type, source, outputs, count, extra: {},
 })
 
+export const highestCount = (book: Notebook) => Math.max(0, ...book.cells.map((c) => c.count ?? 0))
+
 /** nbformat stores long text either as a string or as a list of lines. */
 export const joinText = (value: unknown) => (Array.isArray(value) ? value.join('') : String(value ?? ''))
 

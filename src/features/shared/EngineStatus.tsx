@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type { Runner } from '@/engine'
-import { formatTime } from '../lib/time'
+import { formatTime } from '@/lib/time'
 
 const states = {
   idle: ['off', 'Python is off'],

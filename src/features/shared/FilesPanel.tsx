@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Download, File as FileIcon, FileText, Trash2, Upload, X } from 'lucide-react'
-import pythonIcon from '../assets/python.svg'
-import { download, pickFiles } from '../lib/files'
+import pythonIcon from '@/assets/python.svg'
+import { download, pickFiles } from '@/lib/files'
 import { projectFiles, useFileList } from '@/storage/projectFiles'
-import { useToast } from './Toast'
+import { useToast } from '@/ui/Toast'
 
 const MAX_UPLOAD = 50 * 1024 * 1024
 const sizeText = (n: number) => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`)

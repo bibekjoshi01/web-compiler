@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { scriptRunner } from '../engine'
+import { scriptRunner } from '@/engine'
 import type { RunRequest, RunResult } from '@/engine'
-import { append, type Line } from '../lib/transcript'
+import { append, type Line } from '@/lib/transcript'
 
 type Answer = (text: string | null) => void
 
@@ -55,3 +55,4 @@ export function useProgram() {
 
   return { lines, running, answer, progress, run, write, clear: () => setLines([]), stop: () => abort.current?.abort() }
 }
+export type Program = ReturnType<typeof useProgram>

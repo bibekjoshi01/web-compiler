@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
-import { Ansi } from '../components/Ansi'
+import { Ansi } from '@/ui/Ansi'
 import type { Output } from '@/engine'
 import { joinText } from './ipynb'
 

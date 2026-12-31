@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Terminal } from '../components/Terminal'
-import type { useProgram } from './useProgram'
-
-type Program = ReturnType<typeof useProgram>
+import { Terminal } from '@/ui/Terminal'
+import type { Program } from './useProgram'
 
 /** Python's >>> prompt. It can use the variables of the program that ran last. */
 export function Shell({ program, blocked }: { program: Program; blocked: boolean }) {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Moon, Sun } from 'lucide-react'
-import { openShortcuts, Shortcuts } from './components/Shortcuts'
+import { openShortcuts, Shortcuts } from '@/features/shared/Shortcuts'
 import { workspaces } from './workspaces'
 
 const fromHash = () => workspaces.find((w) => `#${w.id}` === location.hash)?.id ?? workspaces[0].id

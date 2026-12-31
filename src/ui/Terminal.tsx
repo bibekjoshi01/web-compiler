@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Line } from '../lib/transcript'
+import type { Line } from '@/lib/transcript'
 import { Ansi } from './Ansi'
 
 interface Props {

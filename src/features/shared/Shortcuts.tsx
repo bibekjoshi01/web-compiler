@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
-import { modKey } from '../lib/platform'
+import { modKey } from '@/lib/platform'
 
 const groups: [string, [string, string][]][] = [
   ['Run', [

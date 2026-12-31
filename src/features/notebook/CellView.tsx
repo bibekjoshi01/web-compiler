@@ -1,16 +1,15 @@
 import { memo, useMemo } from 'react'
 import { ArrowDown, ArrowUp, Check, Code, CopyPlus, Eraser, LoaderCircle, Pencil, Play, Square, Trash2, Type, X } from 'lucide-react'
 import { marked } from 'marked'
-import { CodeEditor } from '../components/CodeEditor'
-import { Menu } from '../components/Menu'
-import type { RunResult } from '@/engine'
-import { formatTime } from '../lib/time'
+import { CodeEditor } from '@/ui/CodeEditor'
+import { Menu } from '@/ui/Menu'
+import { formatTime } from '@/lib/time'
 import type { Cell } from './ipynb'
 import { OutputView, clean } from './OutputView'
 import { TextEditor } from './TextEditor'
+import type { CellResult } from './useCellRunner'
 
 export type After = 'stay' | 'next' | 'insert'
-export interface CellResult { status: RunResult['status']; ms: number; hint?: string }
 
 export interface CellActions {
   edit: (id: string, source: string) => void
