@@ -1,7 +1,9 @@
 @import './tokens.css';
+@import './themes.css';
 @import './base.css';
 @import './app.css';
 @import './controls.css';
 @import './python.css';
 @import './files.css';
 @import './notebook.css';
+@import './settings.css';

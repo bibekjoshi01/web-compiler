@@ -1,0 +1,100 @@
+/* Every colour in the app. A theme is chosen with data-theme on <html>, and listed in features/settings/themes.ts. */
+
+/* Tabflux Light and Dark, shared with PasteRoom. */
+:root, [data-theme='light'] {
+  --paper: #f6f7f9; --surface: #ffffff; --ink: #0f172a; --muted: #5b6475; --faint: #8791a3; --line: #e3e7ee;
+  --accent: #2563eb; --accent-hover: #1d4ed8; --accent-text: #1d4ed8; --accent-soft: #e8efff; --on-accent: #fff;
+  --danger: #b91c1c; --danger-soft: #fef2f2;
+  --line-active: #f1f4f9; --selection: #cfdefd; --hover: #eceff4;
+  --c-keyword: #1d4ed8; --c-string: #a8381f; --c-number: #0f766e; --c-function: #6d3fc4;
+  --ok: #15803d; --cell: #f6f7f9;
+  --ansi-0: #334155; --ansi-1: #b91c1c; --ansi-2: #15803d; --ansi-3: #a16207; --ansi-4: #1d4ed8; --ansi-5: #a21caf; --ansi-6: #0e7490; --ansi-7: #64748b;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --paper: #0b0f17; --surface: #121826; --ink: #e8edf6; --muted: #8b95a8; --faint: #66718a; --line: #222b3b;
+  --accent: #3b6cf6; --accent-hover: #2f5de0; --accent-text: #8fb0ff; --accent-soft: #16224a; --on-accent: #fff;
+  --danger: #fca5a5; --danger-soft: #2a151b;
+  --line-active: #192133; --selection: #26407f; --hover: #1b2435; --ok: #4ade80; --cell: #0d121d;
+  --c-keyword: #8fb0ff; --c-string: #f0a78f; --c-number: #6fd3c3; --c-function: #c5a8ff;
+  --ansi-0: #64748b; --ansi-1: #fca5a5; --ansi-2: #86efac; --ansi-3: #fde047; --ansi-4: #93b4ff; --ansi-5: #f0abfc; --ansi-6: #67e8f9; --ansi-7: #e8edf6;
+  color-scheme: dark;
+}
+
+[data-theme='github-light'] {
+  color-scheme: light;
+  --surface: #ffffff; --paper: #f6f8fa; --ink: #1f2328; --muted: #59636e;
+  --accent: #0969da; --accent-text: #0969da; --on-accent: #ffffff;
+  --danger: #cf222e; --ok: #1a7f37; --selection: #b6dcff;
+  --c-keyword: #cf222e; --c-string: #0a3069; --c-number: #0550ae; --c-function: #8250df;
+}
+[data-theme='github-dark'] {
+  color-scheme: dark;
+  --surface: #0d1117; --paper: #010409; --ink: #e6edf3; --muted: #8d96a0;
+  --accent: #1f6feb; --accent-text: #58a6ff; --on-accent: #ffffff;
+  --danger: #ff7b72; --ok: #3fb950; --selection: #264f78;
+  --c-keyword: #ff7b72; --c-string: #a5d6ff; --c-number: #79c0ff; --c-function: #d2a8ff;
+}
+[data-theme='solarized-light'] {
+  color-scheme: light;
+  --surface: #fdf6e3; --paper: #f4edda; --ink: #073642; --muted: #526870;
+  --accent: #1c699f; --accent-text: #1c699f; --on-accent: #ffffff;
+  --danger: #c4201d; --ok: #5f6d00; --selection: #d5e3dc;
+  --c-keyword: #5f6d00; --c-string: #17716b; --c-number: #c12a72; --c-function: #1c699f;
+}
+[data-theme='solarized-dark'] {
+  color-scheme: dark;
+  --surface: #002b36; --paper: #00212b; --ink: #eee8d5; --muted: #93a1a1;
+  --accent: #268bd2; --accent-text: #5fb3ea; --on-accent: #001b23;
+  --danger: #ff8a80; --ok: #a3b521; --selection: #12505f;
+  --c-keyword: #a3b521; --c-string: #3fbfb4; --c-number: #f07cb0; --c-function: #5fb3ea;
+}
+[data-theme='dracula'] {
+  color-scheme: dark;
+  --surface: #282a36; --paper: #21222c; --ink: #f8f8f2; --muted: #a4aed0;
+  --accent: #bd93f9; --accent-text: #caa9fa; --on-accent: #21222c;
+  --danger: #ff7b7b; --ok: #50fa7b; --selection: #4d5170;
+  --c-keyword: #ff79c6; --c-string: #f1fa8c; --c-number: #bd93f9; --c-function: #50fa7b;
+}
+[data-theme='one-dark'] {
+  color-scheme: dark;
+  --surface: #282c34; --paper: #21252b; --ink: #d7dae0; --muted: #9da5b4;
+  --accent: #61afef; --accent-text: #61afef; --on-accent: #1b1f26;
+  --danger: #f08a92; --ok: #98c379; --selection: #3e4a5f;
+  --c-keyword: #c678dd; --c-string: #98c379; --c-number: #d19a66; --c-function: #61afef;
+}
+[data-theme='monokai'] {
+  color-scheme: dark;
+  --surface: #272822; --paper: #1e1f1c; --ink: #f8f8f2; --muted: #b0ac98;
+  --accent: #a6e22e; --accent-text: #a6e22e; --on-accent: #1e1f1c;
+  --danger: #ff7b9c; --ok: #a6e22e; --selection: #515145;
+  --c-keyword: #ff6a9a; --c-string: #e6db74; --c-number: #ae81ff; --c-function: #a6e22e;
+}
+[data-theme='nord'] {
+  color-scheme: dark;
+  --surface: #2e3440; --paper: #272c36; --ink: #eceff4; --muted: #aeb8cb;
+  --accent: #88c0d0; --accent-text: #88c0d0; --on-accent: #242933;
+  --danger: #f0a0a8; --ok: #a3be8c; --selection: #4a566d;
+  --c-keyword: #81a1c1; --c-string: #a3be8c; --c-number: #c9a3c2; --c-function: #88c0d0;
+}
+[data-theme='tokyo-night'] {
+  color-scheme: dark;
+  --surface: #1a1b26; --paper: #16161e; --ink: #c0caf5; --muted: #8f98c4;
+  --accent: #7aa2f7; --accent-text: #7aa2f7; --on-accent: #16161e;
+  --danger: #f7768e; --ok: #9ece6a; --selection: #33467c;
+  --c-keyword: #bb9af7; --c-string: #9ece6a; --c-number: #ff9e64; --c-function: #7dcfff;
+}
+
+/* The other shades follow from those above. */
+[data-theme]:not([data-theme='light'], [data-theme='dark']) {
+  --cell: var(--paper);
+  --faint: color-mix(in srgb, var(--muted) 78%, var(--surface));
+  --line: color-mix(in srgb, var(--ink) 14%, var(--surface));
+  --hover: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  --line-active: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  --ansi-0: var(--muted); --ansi-1: var(--danger); --ansi-2: var(--ok); --ansi-3: var(--c-number);
+  --ansi-4: var(--accent-text); --ansi-5: var(--c-function); --ansi-6: var(--c-string); --ansi-7: var(--ink);
+}

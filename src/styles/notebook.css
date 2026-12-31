@@ -22,7 +22,7 @@
 .cell-count { font: 12.5px var(--mono); color: var(--muted); white-space: pre; text-align: right; }
 .cell-run { position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0 0 0 1px; border-radius: 50%; background: var(--hover); color: var(--ink); transition: background .15s, color .15s; }
 .cell-run > * { grid-area: 1 / 1; }
-.cell[data-selected] .cell-run:not([data-running]), .cell-run:hover:not(:disabled, [data-running]) { background: var(--accent); color: #fff; }
+.cell[data-selected] .cell-run:not([data-running]), .cell-run:hover:not(:disabled, [data-running]) { background: var(--accent); color: var(--on-accent); }
 .cell-run[data-running] { padding: 0; background: none; color: var(--accent-text); }
 .cell-result { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 11.5px; color: var(--muted); }
 .cell-result svg { color: var(--danger); }
@@ -33,7 +33,7 @@
 .cell-editor .cm-content, .text-editor .cm-content { padding: 11px 0; }
 .cell-editor .cm-line, .text-editor .cm-line { padding: 0 14px; }
 .cell-output { max-height: 520px; padding: 10px 15px 6px; overflow: auto; display: grid; gap: 8px; }
-.cell-output pre { font-size: 13.5px; line-height: 1.6; }
+.cell-output pre { font-size: var(--code-size); line-height: 1.6; }
 .cell-output img { max-width: 100%; border-radius: 6px; }
 .out-error { padding: 10px 12px; border-radius: 6px; background: var(--danger-soft); color: var(--danger); }
 
@@ -49,7 +49,7 @@
 .add-cell[data-end] { height: 48px; }
 .add-cell button { position: relative; display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 11px 0 8px; font-size: 12.5px; font-weight: 500; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 .add-cell button:hover { background: var(--hover); }
-.cell-input { padding: 4px 0 8px 97px; font: 13.5px var(--mono); }
+.cell-input { padding: 4px 0 8px 97px; font: var(--code-size) var(--mono); }
 .cell-hint { margin: 6px 15px; font-size: 13.5px; color: var(--muted); }
 .cell-input input { width: min(100%, 340px); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); border: 1px solid var(--accent); border-radius: 6px; padding: 5px 9px; background: var(--surface); }
 

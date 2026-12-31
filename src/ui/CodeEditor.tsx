@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { use, useMemo, useRef } from 'react'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import { undoDepth } from '@codemirror/commands'
 import { python } from '@codemirror/lang-python'
@@ -7,6 +7,7 @@ import { HighlightStyle, indentUnit, syntaxHighlighting } from '@codemirror/lang
 import { Prec } from '@codemirror/state'
 import { EditorView, keymap } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
+import { EditorOptions } from './EditorOptions'
 
 // Colours are CSS variables, so the light/dark switch needs no editor rebuild.
 const theme = EditorView.theme({
@@ -25,8 +26,8 @@ const theme = EditorView.theme({
   },
   '.cm-placeholder': { color: 'var(--faint)' },
   '.cm-panels': { backgroundColor: 'var(--paper)', color: 'var(--ink)', borderColor: 'var(--line)' },
-  '.cm-tooltip': { backgroundColor: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px' },
-  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--accent)', color: '#fff' },
+  '.cm-tooltip': { backgroundColor: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: '8px' },
+  '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--accent)', color: 'var(--on-accent)' },
 })
 const highlight = HighlightStyle.define([
   { tag: [t.keyword, t.operatorKeyword, t.modifier], color: 'var(--c-keyword)' },
@@ -59,6 +60,7 @@ interface Props {
 }
 
 export function CodeEditor({ value, onChange, label, language = 'python', lineNumbers = true, autoFocus, fill, keys, onUndoEmpty, placeholder, onCursor, editorRef }: Props) {
+  const { wordWrap, autocomplete } = use(EditorOptions)
   // Key handlers read through a ref so they never act on stale state.
   const latest = useRef(keys)
   latest.current = keys
@@ -77,7 +79,8 @@ export function CodeEditor({ value, onChange, label, language = 'python', lineNu
         const line = state.doc.lineAt(head)
         cursor.current(line.number, head - line.from + 1)
       }),
-      ...(language === 'python' ? [python()] : language === 'markdown' ? [markdown(), EditorView.lineWrapping] : []),
+      ...(language === 'python' ? [python()] : language === 'markdown' ? [markdown()] : []),
+      ...(wordWrap || language === 'markdown' ? [EditorView.lineWrapping] : []),
       Prec.highest(keymap.of([{ key: 'Mod-z', run: (view) => {
         if (!undoEmpty.current || undoDepth(view.state)) return false
         undoEmpty.current()
@@ -90,11 +93,11 @@ export function CodeEditor({ value, onChange, label, language = 'python', lineNu
         }))),
       ),
     ],
-    [label, language, names],
+    [label, language, names, wordWrap],
   )
   return (
     <CodeMirror ref={editorRef} className={fill ? 'editor editor-fill' : 'editor'} value={value} onChange={onChange}
       extensions={extensions} theme="none" autoFocus={autoFocus} placeholder={placeholder} height={fill ? '100%' : undefined}
-      basicSetup={{ lineNumbers, foldGutter: false, tabSize: 4, highlightActiveLineGutter: lineNumbers, highlightActiveLine: lineNumbers }} />
+      basicSetup={{ lineNumbers, foldGutter: false, tabSize: 4, autocompletion: autocomplete, highlightActiveLineGutter: lineNumbers, highlightActiveLine: lineNumbers }} />
   )
 }
