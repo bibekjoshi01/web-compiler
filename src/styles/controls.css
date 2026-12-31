@@ -50,6 +50,7 @@
 kbd { display: inline-block; min-width: 22px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); font: 12px/1.5 var(--mono); text-align: center; color: var(--ink); }
 
 .dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 20px 50px rgb(15 23 42 / .25); }
+.dialog[data-wide] { width: min(760px, calc(100vw - 32px)); }
 .dialog::backdrop { background: rgb(15 23 42 / .4); }
 .dialog-body { padding: 16px 20px 20px; }
 .dialog header { display: flex; align-items: center; justify-content: space-between; }

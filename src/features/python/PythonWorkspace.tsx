@@ -91,7 +91,7 @@ export function PythonWorkspace() {
         }
         right={
           <ResultsPane tab={resultsTab} onTab={setResultsTab} program={program} shell={shell} ending={ending} onClear={clearOutput}
-            onOpenFile={(path) => { setRenaming(false); tabs.show(path); setMobileView('code') }} />
+            file={active} onOpenFile={(path) => { setRenaming(false); tabs.show(path); setMobileView('code') }} />
         }
       />
       <footer className="statusbar">

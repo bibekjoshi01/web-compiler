@@ -31,10 +31,12 @@ interface Props {
   shell: Program
   ending: Ending | null
   onClear: () => void
+  /** The file open in the editor. */
+  file: string
   onOpenFile: (path: string) => void
 }
 
-export function ResultsPane({ tab, onTab, program, shell, ending, onClear, onOpenFile }: Props) {
+export function ResultsPane({ tab, onTab, program, shell, ending, onClear, file, onOpenFile }: Props) {
   const toast = useToast()
   const shown = tab === 'shell' ? shell : program
 
@@ -66,7 +68,7 @@ export function ResultsPane({ tab, onTab, program, shell, ending, onClear, onOpe
       </header>
       {tab === 'output' && <Output program={program} finished={!!ending} />}
       {tab === 'shell' && <Shell program={shell} blocked={program.running} />}
-      {tab === 'files' && <FilesPanel onOpen={onOpenFile} />}
+      {tab === 'files' && <FilesPanel active={file} onOpen={onOpenFile} />}
     </section>
   )
 }
