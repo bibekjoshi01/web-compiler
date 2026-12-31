@@ -5,7 +5,7 @@ import { formatTime } from '@/lib/time'
 const states = {
   idle: ['off', 'Python is off'],
   loading: ['busy', 'Loading Python…'],
-  ready: ['ready', 'Python ready'],
+  ready: ['ready', 'Python Ready'],
   failed: ['failed', 'Python unavailable'],
 }
 
