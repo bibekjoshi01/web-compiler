@@ -5,8 +5,8 @@
   --danger: #b91c1c; --danger-soft: #fef2f2;
   --line-active: #f1f4f9; --selection: #cfdefd; --hover: #eceff4;
   --c-keyword: #1d4ed8; --c-string: #a8381f; --c-number: #0f766e; --c-function: #6d3fc4;
-  --mono: 'Red Hat Mono Variable', ui-monospace, Menlo, Consolas, monospace;
-  --code-size: 14px; --bar: 48px; --ok: #15803d; --cell: #f6f7f9;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  --code-size: 13.5px; --bar: 48px; --ok: #15803d; --cell: #f6f7f9;
   --ansi-0: #334155; --ansi-1: #b91c1c; --ansi-2: #15803d; --ansi-3: #a16207; --ansi-4: #1d4ed8; --ansi-5: #a21caf; --ansi-6: #0e7490; --ansi-7: #64748b;
   color-scheme: light;
 }

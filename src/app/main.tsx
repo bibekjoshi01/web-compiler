@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/red-hat-text'
-import '@fontsource-variable/red-hat-mono'
+import '@fontsource-variable/jetbrains-mono'
 import '@/styles/index.css'
 import { IndexedDbBackend } from '@/storage/indexedDb'
 import { projectFiles } from '@/storage/projectFiles'
