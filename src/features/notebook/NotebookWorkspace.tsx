@@ -60,7 +60,7 @@ export function NotebookWorkspace() {
         : <>
             <header className="nb-header">
               <img src={jupyterIcon} alt="" width="30" height="30" />
-              <h1 className="file-name">Notebooks</h1>
+              <h2 className="file-name">Notebooks</h2>
             </header>
             <div className="nb-toolbar">
               <button className="btn btn-quiet" aria-pressed={showFiles} onClick={() => setShowFiles(!showFiles)}><Folder size={15} />Files</button>

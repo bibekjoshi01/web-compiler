@@ -15,7 +15,7 @@ const withoutEnd = (text: string, end: string) => (end && text.endsWith(end) ? t
 export function FileName({ name, extension, editing, onEditing, onRename }: Props) {
   const cancelled = useRef(false)
   if (!editing)
-    return <h1 className="file-name"><button title={`${name} (click to rename)`} onClick={() => { cancelled.current = false; onEditing(true) }}>{name}</button></h1>
+    return <h2 className="file-name"><button title={`${name} (click to rename)`} onClick={() => { cancelled.current = false; onEditing(true) }}>{name}</button></h2>
   const stem = withoutEnd(name, extension)
   return (
     <input className="file-name-input" aria-label="File name" maxLength={MAX_NAME - extension.length} defaultValue={stem} autoFocus spellCheck={false}

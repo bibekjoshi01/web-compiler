@@ -3,9 +3,37 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Write and run Python and notebooks in your browser." />
+    <title>Online Python Compiler and Jupyter Notebook | Tabflux</title>
+    <meta name="description" content="Write and run Python online, with scripts and Jupyter notebooks. Nothing to install, errors explained in plain words, and free for learning." />
+    <link rel="canonical" href="https://compiler.tabflux.com/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Tabflux Compiler</title>
+
+    <!-- The preview shown when the link is shared. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tabflux Compiler" />
+    <meta property="og:title" content="Online Python Compiler and Jupyter Notebook | Tabflux" />
+    <meta property="og:description" content="Write and run Python online, with scripts and Jupyter notebooks. Nothing to install, errors explained in plain words, and free for learning." />
+    <meta property="og:url" content="https://compiler.tabflux.com/" />
+    <meta property="og:image" content="https://compiler.tabflux.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tabflux Compiler: run Python in your browser" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Tabflux Compiler",
+        "url": "https://compiler.tabflux.com/",
+        "description": "Write and run Python online, with scripts and Jupyter notebooks. Nothing to install, errors explained in plain words, and free for learning.",
+        "image": "https://compiler.tabflux.com/og-image.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en"
+      }
+    </script>
     <script>
       // Set the theme before first paint so the page never flashes.
       try {
@@ -17,6 +45,11 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Tabflux Compiler: run Python in your browser</h1>
+      <p>Learn Python with scripts and Jupyter notebooks. Nothing to install: Python runs in your browser, and your work is saved there.</p>
+      <p>Turn on JavaScript to start coding.</p>
+    </noscript>
     <script type="module" src="/src/app/main.tsx"></script>
   </body>
 </html>

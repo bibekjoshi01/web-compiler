@@ -32,7 +32,7 @@ export function App() {
   return (
     <div className="app">
       <nav className="rail" aria-label="Workspaces">
-        <img className="rail-logo" src="/favicon.svg" alt="Tabflux" width="30" height="30" />
+        <h1 className="rail-logo"><img src="/favicon.svg" alt="Tabflux online Python compiler" width="30" height="30" /></h1>
         {workspaces.map((w) => (
           <a key={w.id} href={`#${w.id}`} aria-current={w.id === active ? 'page' : undefined}>
             <span className="rail-icon"><img src={w.icon} alt="" width="24" height="24" /></span>

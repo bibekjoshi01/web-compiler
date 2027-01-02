@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://compiler.tabflux.com/sitemap.xml
